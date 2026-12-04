@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ماشین‌حساب | JournalMe</title>
+
+    <!-- Apple Web App Mode -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="JournalMe">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="stylesheet" href="../fonts/fonts.css?v=8">
+
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- Safari macOS favicon -->
+    <link rel="icon" type="image/svg+xml" href="./ton/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="./ton/favicon-96x96.png">
+
+    <!-- Safari theme -->
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="../vendor/fontawesome/css/fa.css?v=8">
+
+    <!-- همان استایل ژورنال: نوار بالا، کارت‌ها، فرم‌ها و رنگ‌ها -->
+    <link rel="stylesheet" href="../style.css?v=11">
+
+    <style>
+        /* فقط چیزهایی که مخصوص ماشین‌حساب است */
+        .calc-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 28px; align-items: start; }
+        .calc-grid .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .calc-grid .span-2 { grid-column: 1 / -1; }
+        .calc-grid input[type="number"] { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+        .calc-grid input[type="number"]::-webkit-outer-spin-button,
+        .calc-grid input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .toolbar-header { min-width: 220px; }
+        @media (min-width: 901px) { .toolbar { padding-left: 40px; padding-right: 40px; } }
+        @media (max-width: 900px) { .toolbar-header { min-width: 0; } }
+        .quick-risk-btn { min-width: 0; }
+        .toolbar-calculator .calculator-btn { white-space: nowrap; }
+        .calc-results .fee-total + .fee-row { margin-top: 12px; }
+        .quick-risk-btn.is-active { background: rgba(122, 162, 255, 0.18); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 1px rgba(122, 162, 255, 0.35) inset; }
+        .calc-hint { color: var(--muted); font-size: 0.8rem; margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+
+        .calc-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .calc-tiles .risk-summary-value { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; font-size: 1.05rem; word-break: break-all; text-align: center; }
+        .calc-results .fee-info-box { margin-top: 16px; background: var(--raised); border: 1px solid var(--line); }
+        .calc-results .fee-row, .calc-results .fee-total { align-items: center; gap: 10px; }
+        .calc-results .fee-row > span:first-child, .calc-results .fee-total > span:first-child { color: var(--muted); }
+        .calc-results .fee-total { border-top: 1px solid var(--line); }
+        .calc-results .fee-row .val, .calc-results .fee-total .val, .calc-tiles .val { direction: ltr; unicode-bidi: isolate; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .calc-results .fee-row .val-fee, .calc-results .fee-total .val-fee { color: var(--open); }
+        .calc-results .fee-row .val-loss { color: var(--loss); }
+        .calc-results .fee-row .val-profit { color: var(--profit); }
+        .calc-results .fee-row .mini-badge { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(245, 184, 75, 0.14); color: var(--open); }
+        .val-blue { color: #7dd3fc; } .val-purple { color: #c4b5fd; } .val-gold { color: var(--open); }
+        .calc-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); color: var(--profit); font-size: 0.85rem; display: flex; gap: 8px; align-items: flex-start; }
+        .value-animate { animation: calcPop 0.3s ease; }
+        @keyframes calcPop { 0% { opacity: 0.5; transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }
+        .calc-toast { position: fixed; top: calc(var(--safe-t) + 78px); left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 12px; z-index: 10000; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); background: var(--profit); color: #06281d; transition: opacity 0.5s; }
+
+        @media (max-width: 900px) {
+            .main-wrapper { margin-top: calc(70px + var(--safe-t)); padding: 12px; }
+            .calc-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+            .toolbar-calculator .calculator-btn span { display: inline; }
+            .toolbar-calculator .calculator-btn { width: auto; min-width: 0; padding: 0 14px; }
+        }
+        @media (max-width: 440px) {
+            .calc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .calc-tiles .risk-summary-item:first-child { grid-column: 1 / -1; }
+            .calc-tiles .risk-summary-item { padding: 12px 8px; }
+            .calc-grid .form-grid { gap: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- نوار بالا: همان نوار ژورنال -->
+        <div class="toolbar">
+            <div class="toolbar-header">
+                <a href="../index.html" aria-label="بازگشت به ژورنال" style="display:block; text-decoration:none;">
+                    <div class="custom-logo" style="margin-left: 15px;">
+                    <span class="logo-text" dir="ltr"><span class="logo-j">Journal</span><span class="logo-m">Me</span></span>
+                </div>
+                </a>
+            </div>
+
+            <div class="toolbar-calculator">
+                <button class="calculator-btn" onclick="goToJournal()" title="بازگشت به ژورنال">
+                    <i class="fas fa-book-open"></i>
+                    <span>بازگشت به ژورنال</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-wrapper">
+            <div class="container">
+                <div class="calc-grid">
+                    <!-- ورودی‌ها -->
+                    <section class="section active-section">
+                        <h2 class="section-title"><i class="fas fa-sliders-h"></i> ماشین‌حساب ریسک و حجم معامله</h2>
+
+                        <div class="trade-form">
+                            <div class="form-grid">
+                                <div class="form-group span-2">
+                                    <label for="capital"><i class="fas fa-wallet"></i> موجودی حساب ($)</label>
+                                    <input type="number" id="capital" value="2000" step="0.01" min="0" inputmode="decimal">
+                                </div>
+
+                                <div class="form-group span-2">
+                                    <label for="riskPercent"><i class="fas fa-percentage"></i> ریسک (% از کل سرمایه)</label>
+                                    <input type="number" id="riskPercent" value="0.5" step="0.1" min="0" inputmode="decimal">
+                                    <div class="quick-risk-buttons">
+                                        <button type="button" class="quick-risk-btn" data-risk="0.25" onclick="setRiskPercent(0.25)">0.25%</button>
+                                        <button type="button" class="quick-risk-btn" data-risk="0.5" onclick="setRiskPercent(0.5)">0.5%</button>
+                                        <button type="button" class="quick-risk-btn" data-risk="1" onclick="setRiskPercent(1)">1%</button>
+                                    </div>
+                                    <div class="calc-hint"><i class="fas fa-info-circle"></i> ضرر کل (با احتساب کارمزد) دقیقاً همین درصد از سرمایه خواهد بود</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="stop"><i class="fas fa-shield-alt"></i> حد ضرر (%)</label>
+                                    <input type="number" id="stop" value="0.25" step="0.01" min="0" inputmode="decimal">
+                                </div>
+                                <div class="form-group">
+                                    <label for="entry"><i class="fas fa-sign-in-alt"></i> قیمت ورود ($)</label>
+                                    <input type="number" id="entry" value="1000" step="0.01" min="0" inputmode="decimal">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="rr"><i class="fas fa-chart-line"></i> نسبت ریسک به ریوارد</label>
+                                    <input type="number" id="rr" value="3" step="0.1" min="0" inputmode="decimal">
+                                </div>
+                                <div class="form-group">
+                                    <label for="leverage"><i class="fas fa-layer-group"></i> اهرم (Leverage)</label>
+                                    <input type="number" id="leverage" value="5" step="1" min="1" inputmode="decimal">
+                                </div>
+
+                                <div class="form-group span-2">
+                                    <label for="vipLevel"><i class="fas fa-crown"></i> سطح VIP (Bitunix)</label>
+                                    <select id="vipLevel"></select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="entryOrderType"><i class="fas fa-arrow-right"></i> نوع سفارش ورود</label>
+                                    <select id="entryOrderType">
+                                        <option value="taker" selected>تیکر (Market)</option>
+                                        <option value="maker">میکر (Limit)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="exitOrderType"><i class="fas fa-arrow-left"></i> نوع سفارش خروج</label>
+                                    <select id="exitOrderType">
+                                        <option value="taker" selected>تیکر (Market)</option>
+                                        <option value="maker">میکر (Limit)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" onclick="resetAll()">
+                                    <i class="fas fa-undo-alt"></i> پاک کردن
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- نتایج -->
+                    <section class="section active-section calc-results">
+                        <h2 class="section-title"><i class="fas fa-chart-pie"></i> نتایج محاسبات</h2>
+
+                        <div class="risk-summary calc-tiles">
+                            <div class="risk-summary-item">
+                                <span class="risk-summary-label">حجم پوزیشن</span>
+                                <span class="risk-summary-value val val-gold" id="position-value">$0.00</span>
+                            </div>
+                            <div class="risk-summary-item">
+                                <span class="risk-summary-label">مارجین لازم</span>
+                                <span class="risk-summary-value val val-blue" id="margin-value">$0.00</span>
+                            </div>
+                            <div class="risk-summary-item">
+                                <span class="risk-summary-label">تعداد (Quantity)</span>
+                                <span class="risk-summary-value val val-purple" id="quantity-value">0.000000</span>
+                            </div>
+                        </div>
+
+                        <div class="fee-info-box">
+                            <div class="fee-row">
+                                <span>کارمزد ورود <span class="mini-badge" id="entryFeeBadge">تیکر 0.060%</span></span>
+                                <span class="val val-fee" id="entry-fee">$0.00</span>
+                            </div>
+                            <div class="fee-row">
+                                <span>کارمزد خروج <span class="mini-badge" id="exitFeeBadge">تیکر 0.060%</span></span>
+                                <span class="val val-fee" id="exit-fee">$0.00</span>
+                            </div>
+                            <div class="fee-total">
+                                <span>کل کارمزد <span class="mini-badge" id="totalFeeBadge" style="margin-inline-start:8px;">0.120%</span></span>
+                                <span class="val val-fee" id="total-fee">$0.00</span>
+                            </div>
+                            <div class="fee-row">
+                                <span>ضرر ناخالص (بدون کارمزد)</span>
+                                <span class="val val-loss" id="gross-loss">$0.00</span>
+                            </div>
+                            <div class="fee-row">
+                                <span>ضرر واقعی (با کارمزد)</span>
+                                <span class="val val-loss" id="loss-value">$0.00</span>
+                            </div>
+                            <div class="fee-row">
+                                <span>سود واقعی (با کارمزد)</span>
+                                <span class="val val-profit" id="profit-value">$0.00</span>
+                            </div>
+                            <div class="fee-total">
+                                <span>ریسک به ریوارد</span>
+                                <span class="val" id="rr-gross">1:0.00</span>
+                            </div>
+                            <div class="fee-row">
+                                <span>ریسک به ریوارد خالص <span class="mini-badge">بعد از کارمزد</span></span>
+                                <span class="val val-gold" id="rr-net">1:0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="calc-note">
+                            <i class="fas fa-check-circle" style="margin-top:3px;"></i>
+                            <span>ضرر واقعی شما دقیقاً برابر (سرمایه × درصد ریسک) خواهد بود؛ کارمزد ورود و خروج داخل همین ریسک حساب شده است.</span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../fees.js?v=8"></script>
+    <script>
+        const FIELDS = ['capital', 'riskPercent', 'stop', 'entry', 'rr', 'leverage', 'vipLevel', 'entryOrderType', 'exitOrderType'];
+        const DEFAULTS = { capital: '2000', riskPercent: '0.5', stop: '0.25', entry: '1000', rr: '3', leverage: '5', vipLevel: 'vip0', entryOrderType: DEFAULT_ENTRY_ORDER, exitOrderType: DEFAULT_EXIT_ORDER };
+        const $ = id => document.getElementById(id);
+
+        function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+        function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+        function orderLabel(t) { return t === 'maker' ? 'میکر' : 'تیکر'; }
+        function pct(rate) { return (rate * 100).toFixed(3) + '%'; }
+
+        function updateRiskButtonsActive(percent) {
+            document.querySelectorAll('.quick-risk-btn').forEach(btn => {
+                const r = parseFloat(btn.getAttribute('data-risk'));
+                btn.classList.toggle('is-active', Math.abs(r - percent) < 0.01);
+            });
+        }
+
+        function updateBadges() {
+            const vip = $('vipLevel').value;
+            const et = $('entryOrderType').value, xt = $('exitOrderType').value;
+            const ltr = t => '\u2066' + t + '\u2069';   // درصد همیشه چپ‌به‌راست دیده شود
+            $('entryFeeBadge').textContent = orderLabel(et) + ' ' + ltr(pct(getFeeRate(vip, et)));
+            $('exitFeeBadge').textContent = orderLabel(xt) + ' ' + ltr(pct(getFeeRate(vip, xt)));
+            $('totalFeeBadge').textContent = ltr(getTotalFeePercent(vip, et, xt).toFixed(3) + '%');
+        }
+
+        function moveCursorToEnd(el) {
+            if (el && el.value) { const v = el.value; el.value = ''; el.value = v; }
+        }
+        function fixDecimalInput(v) { return (v !== '' && v.startsWith('.')) ? '0' + v : v; }
+
+        function setText(id, value) {
+            const el = $(id);
+            if (el && el.textContent !== value) {
+                el.textContent = value;
+                el.classList.remove('value-animate');
+                void el.offsetWidth;
+                el.classList.add('value-animate');
+            }
+        }
+
+        function setRiskPercent(percent) {
+            $('riskPercent').value = percent;
+            store('calc_riskPercent', percent);
+            updateRiskButtonsActive(percent);
+            calculate();
+        }
+
+        function calculate() {
+            const capital = parseFloat($('capital').value) || 0;
+            const riskPercent = parseFloat($('riskPercent').value) || 0;
+            const stop = (parseFloat($('stop').value) || 0) / 100;
+            const rr = parseFloat($('rr').value) || 0;
+            const leverage = parseFloat($('leverage').value) || 1;
+            const entry = parseFloat($('entry').value) || 0;
+            const vip = $('vipLevel').value;
+            const entryFee = getFeeRate(vip, $('entryOrderType').value);
+            const exitFee = getFeeRate(vip, $('exitOrderType').value);
+
+            if (capital <= 0 || riskPercent <= 0 || stop <= 0 || entry <= 0) {
+                ['position-value', 'margin-value', 'entry-fee', 'exit-fee', 'total-fee', 'gross-loss', 'loss-value', 'profit-value']
+                    .forEach(id => setText(id, '$0.00'));
+                setText('quantity-value', '0.000000');
+                setText('rr-gross', '1:0.00');
+                setText('rr-net', '1:0.00');
+                return;
+            }
+
+            // ریسک کل به دلار، شامل کارمزد ورود و خروج:
+            // riskAmount = position × stop + position × (entryFee + exitFee)
+            const riskAmount = capital * (riskPercent / 100);
+            const position = riskAmount / (stop + entryFee + exitFee);
+            const entryFeeAmount = position * entryFee;
+            const exitFeeAmount = position * exitFee;
+            const grossLoss = position * stop;
+            const totalLoss = grossLoss + entryFeeAmount + exitFeeAmount;
+            const netProfit = position * stop * rr - (entryFeeAmount + exitFeeAmount);
+
+            setText('position-value', '$' + position.toFixed(2));
+            setText('margin-value', '$' + (position / leverage).toFixed(2));
+            setText('quantity-value', (position / entry).toFixed(6));
+            setText('entry-fee', '$' + entryFeeAmount.toFixed(2));
+            setText('exit-fee', '$' + exitFeeAmount.toFixed(2));
+            setText('total-fee', '$' + (entryFeeAmount + exitFeeAmount).toFixed(2));
+            setText('gross-loss', '$' + grossLoss.toFixed(2));
+            setText('loss-value', '$' + totalLoss.toFixed(2));
+            setText('profit-value', '$' + netProfit.toFixed(2));
+
+            // ریسک به ریوارد: ناخالص = rr ورودی؛ خالص = (سود − کارمزد) ÷ ضرر کل (مثل ژورنال)
+            const netRR = totalLoss > 0 ? netProfit / totalLoss : 0;
+            setText('rr-gross', '1:' + rr.toFixed(2));
+            setText('rr-net', '1:' + netRR.toFixed(2));
+            $('rr-net').classList.toggle('val-loss', netRR <= 0);
+            $('rr-net').classList.toggle('val-gold', netRR > 0);
+        }
+
+        function resetAll() {
+            FIELDS.forEach(id => { $(id).value = DEFAULTS[id]; store('calc_' + id, DEFAULTS[id]); });
+            updateRiskButtonsActive(parseFloat(DEFAULTS.riskPercent));
+            updateBadges();
+            calculate();
+            showNotification('مقادیر به حالت پیش‌فرض بازگشتند');
+        }
+
+        function goToJournal() { window.location.href = '../index.html'; }
+
+        function showNotification(message) {
+            const n = document.createElement('div');
+            n.className = 'calc-toast';
+            n.textContent = message;
+            document.body.appendChild(n);
+            setTimeout(() => { n.style.opacity = '0'; setTimeout(() => n.remove(), 500); }, 2500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            $('vipLevel').innerHTML = vipOptionsHTML('vip0');
+
+            // یک‌بار: انتخاب‌های قدیمی میکر/تیکر پاک شود تا پیش‌فرض جدید (تیکر/تیکر) اعمال شود
+            if (load('calc_ver') !== '2') {
+                ['calc_entryOrderType', 'calc_exitOrderType'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+                store('calc_ver', '2');
+            }
+
+            FIELDS.forEach(id => {
+                const el = $(id);
+                const saved = load('calc_' + id);
+                if (saved !== null) el.value = saved;
+                if (el.tagName === 'SELECT' && !el.value) el.value = DEFAULTS[id];
+
+                if (el.tagName !== 'SELECT') {
+                    el.addEventListener('click', function () { moveCursorToEnd(this); });
+                    el.addEventListener('touchstart', function () { setTimeout(() => moveCursorToEnd(this), 10); });
+                    el.addEventListener('blur', function (e) {
+                        const v = e.target.value;
+                        if (v !== '' && !isNaN(v) && v !== '-') { const n = parseFloat(v); if (!isNaN(n)) e.target.value = n.toString(); }
+                    });
+                }
+
+                const onChange = function (e) {
+                    if (el.tagName !== 'SELECT') {
+                        const nv = fixDecimalInput(e.target.value);
+                        if (nv !== e.target.value) e.target.value = nv;
+                    }
+                    store('calc_' + id, e.target.value);
+                    if (id === 'riskPercent') updateRiskButtonsActive(parseFloat(e.target.value) || 0);
+                    updateBadges();
+                    calculate();
+                };
+                el.addEventListener('input', onChange);
+                el.addEventListener('change', onChange);
+            });
+
+            updateRiskButtonsActive(parseFloat($('riskPercent').value) || 0);
+            updateBadges();
+            calculate();
+        });
+    </script>
+</body>
+</html>
