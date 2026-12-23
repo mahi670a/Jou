@@ -1,24 +1,50 @@
-const VERSION = 'journalme-v11';
+// JournalMe service worker — full offline shell (app, fonts, icons and libraries)
+// Whenever any local asset changes, bump VERSION here and the ?v= query strings in the HTML files.
+const VERSION = 'journalme-v12';
+
+const FONT_WEIGHTS = ['Thin', 'ExtraLight', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'];
+const VAZIRMATN = FONT_WEIGHTS.map(w => `fonts/webfonts/Vazirmatn-${w}.woff2`);
+
 const CORE = [
-  './', 'index.html', 'style.css', 'script.js', 'fees.js', 'manifest.json',
+  // pages
+  './', 'index.html',
   'calculator/', 'calculator/index.html',
-  'apple-touch-icon.png', 'icons/favicon-96x96.png'
+  // styles, scripts and manifest
+  'style.css?v=12',
+  'fonts/fonts.css?v=12',
+  'vendor/fontawesome/css/all.min.css?v=12',
+  'fees.js?v=12', 'script.js?v=12',
+  'manifest.json',
+  // third-party libraries, now self-hosted
+  'vendor/chart.umd.min.js?v=12',
+  'vendor/jszip.min.js?v=12',
+  // fonts
+  ...VAZIRMATN,
+  'vendor/fontawesome/webfonts/fa-solid-900.woff2',
+  'vendor/fontawesome/webfonts/fa-regular-400.woff2',
+  'vendor/fontawesome/webfonts/fa-brands-400.woff2',
+  // icons
+  'apple-touch-icon.png',
+  'icons/favicon.svg', 'icons/favicon-96x96.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
+  'calculator/apple-touch-icon.png',
+  'calculator/ton/favicon.svg', 'calculator/ton/favicon-96x96.png'
 ];
-const CDN_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    await Promise.all(CORE.map(async (url) => {
-      try { await cache.add(url); } catch (err) { console.warn('[SW] skip:', url, err.message); }
-    }));
+    // `reload` bypasses the HTTP cache so a new SW version never precaches stale files.
+    await cache.addAll(CORE.map(url => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -26,16 +52,42 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (CDN_HOSTS.includes(url.hostname)) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {}); }
-      return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }))));
+  // Everything the app needs is same-origin. Other origins are left to the network.
+  if (url.origin !== self.location.origin) return;
+
+  // Navigations: network first so a fresh HTML is picked up when online, cached shell when offline.
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      } catch (err) {
+        const hit = await cache.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        const shell = await cache.match('index.html');
+        if (shell) return shell;
+        return new Response('شما آفلاین هستید و نسخه کش‌شده در دسترس نیست.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    })());
     return;
   }
-  if (url.origin !== location.origin) return;
-  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
-    if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {}); }
-    return res;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));
+
+  // Static assets: cache-first (all required files are precached); anything else is fetched and cached at runtime.
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const hit = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      return new Response('', { status: 504, statusText: 'Offline' });
+    }
+  })());
 });

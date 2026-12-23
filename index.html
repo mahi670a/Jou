@@ -3,15 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>JournalMe</title>
+    <title>JournalMe | ژورنال معاملات رمزارز و ماشین‌حساب ریسک</title>
+    <meta name="description" content="ژورنال معاملات رمزارز با ثبت ریسک، کارمزد، اسکرین‌شات و یادداشت؛ داشبورد ماهانه، آمار پیشرفته، ماشین‌حساب حجم پوزیشن و پشتیبان‌گیری کامل. کاملاً آفلاین و خصوصی روی دستگاه شما.">
+    <link rel="canonical" href="https://journalme.ir/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="JournalMe">
+    <meta property="og:title" content="JournalMe | ژورنال معاملات رمزارز و ماشین‌حساب ریسک">
+    <meta property="og:description" content="ژورنال معاملات رمزارز با محاسبه ریسک، کارمزد، آمار پیشرفته و ماشین‌حساب حجم پوزیشن؛ کاملاً آفلاین.">
+    <meta property="og:url" content="https://journalme.ir/">
+    <meta property="og:image" content="https://journalme.ir/icons/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="JournalMe | ژورنال معاملات رمزارز">
+    <meta name="twitter:description" content="ژورنال معاملات رمزارز با محاسبه ریسک، کارمزد، آمار پیشرفته و ماشین‌حساب حجم پوزیشن؛ کاملاً آفلاین.">
+    <meta name="twitter:image" content="https://journalme.ir/icons/icon-512.png">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="JournalMe">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="preload" href="fonts/webfonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/webfonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css?v=12">
     <link rel="manifest" href="manifest.json">
 
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,14 +33,29 @@
     <link rel="icon" type="image/png" sizes="96x96" href="./icons/favicon-96x96.png">
     <meta name="theme-color" content="#0f172a">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=12">
+    <script defer src="vendor/chart.umd.min.js?v=12"></script>
+    <script defer src="vendor/jszip.min.js?v=12"></script>
+    <link rel="stylesheet" href="style.css?v=12">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "JournalMe",
+      "url": "https://journalme.ir/",
+      "description": "ژورنال معاملات رمزارز با محاسبه ریسک، کارمزد، آمار پیشرفته و ماشین‌حساب حجم پوزیشن",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "fa-IR",
+      "isAccessibleForFree": true
+    }
+    </script>
 </head>
 <body>
-    <div id="imageModal" class="image-modal" onclick="closeImageModal()">
-        <div class="image-modal-close" onclick="closeImageModal()">
+    <h1 class="sr-only">JournalMe — ژورنال معاملات رمزارز و مدیریت ریسک</h1>
+    <noscript><p style="padding:100px 20px;text-align:center;color:#fff;">برای استفاده از JournalMe باید جاوااسکریپت مرورگر فعال باشد.</p></noscript>
+    <div id="imageModal" class="image-modal" role="dialog" aria-modal="true" aria-label="نمایش تصویر بزرگ" onclick="closeImageModal()">
+        <div class="image-modal-close" role="button" tabindex="0" aria-label="بستن تصویر" onclick="closeImageModal()">
             <i class="fas fa-times"></i>
         </div>
         <div class="image-modal-content">
@@ -34,9 +63,9 @@
         </div>
     </div>
 
-    <div id="detailsModal" class="details-modal">
+    <div id="detailsModal" class="details-modal" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
         <div class="details-modal-content">
-            <h3><i class="fas fa-chart-line"></i> جزئیات معامله</h3>
+            <h3 id="detailsModalTitle"><i class="fas fa-chart-line" aria-hidden="true"></i> جزئیات معامله</h3>
             <div class="details-grid">
                 <div class="detail-item"><span class="detail-label">ارز دیجیتال</span><div class="detail-value" id="detail-symbol"></div></div>
                 <div class="detail-item"><span class="detail-label">نوع معامله</span><div class="detail-value" id="detail-type">لانگ</div></div>
@@ -104,15 +133,19 @@
         </div>
     </div>
 
-    <div id="closeTradeModal" class="close-modal">
+    <div id="closeTradeModal" class="close-modal" role="dialog" aria-modal="true" aria-labelledby="closeTradeModalTitle">
         <div class="close-modal-content">
-            <h3><i class="fas fa-check-circle"></i> بستن معامله</h3>
+            <h3 id="closeTradeModalTitle"><i class="fas fa-check-circle" aria-hidden="true"></i> بستن معامله</h3>
             <div class="modal-input-group">
-                <label class="modal-label"><i class="fas fa-dollar-sign"></i> قیمت بسته شدن</label>
-                <input type="text" id="closePriceInput" class="modal-input">
+                <label class="modal-label" for="closePriceInput"><i class="fas fa-dollar-sign" aria-hidden="true"></i> قیمت بسته شدن</label>
+                <input type="text" inputmode="decimal" id="closePriceInput" class="modal-input">
             </div>
             <div class="modal-input-group">
-                <label class="modal-label"><i class="fas fa-receipt"></i> کارمزد واقعی ($) - اختیاری</label>
+                <label class="modal-label" for="closeDateInput"><i class="fas fa-calendar-check" aria-hidden="true"></i> تاریخ و ساعت بسته شدن</label>
+                <input type="datetime-local" id="closeDateInput" class="modal-input">
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label" for="closeFeeInput"><i class="fas fa-receipt" aria-hidden="true"></i> کارمزد واقعی ($) - اختیاری</label>
                 <input type="text" inputmode="decimal" id="closeFeeInput" class="modal-input" placeholder="خالی = کارمزد محاسبه‌شده">
             </div>
             <div class="screenshot-upload" id="closeScreenshotUpload" onclick="document.getElementById('closeScreenshotFile').click()">
@@ -131,14 +164,15 @@
         </div>
     </div>
 
-    <div id="backupProgress" class="backup-progress">
-        <div class="progress-bar-container"><div id="progressBar" class="progress-bar"></div></div>
-        <div id="progressText" class="progress-text">در حال آماده‌سازی...</div>
-        <div id="progressStatus" class="backup-status"></div>
-    </div>
-
-    <div class="cancel-import-container">
-        <button class="btn-warning" onclick="cancelImport()" id="cancelImportBtn"><i class="fas fa-times"></i> لغو عملیات</button>
+    <div id="progressOverlay" class="progress-overlay" aria-hidden="true">
+        <div id="backupProgress" class="backup-progress" role="alertdialog" aria-modal="true" aria-label="پیشرفت عملیات پشتیبان‌گیری">
+            <div id="progressText" class="progress-text">در حال آماده‌سازی...</div>
+            <div class="progress-bar-container"><div id="progressBar" class="progress-bar"></div></div>
+            <div id="progressStatus" class="backup-status"></div>
+            <div class="cancel-import-container">
+                <button type="button" class="btn-warning" onclick="cancelImport()" id="cancelImportBtn"><i class="fas fa-times" aria-hidden="true"></i> لغو عملیات</button>
+            </div>
+        </div>
     </div>
 
     <div class="app-wrapper">
@@ -149,17 +183,17 @@
                 </div>
             </div>
 
-            <div class="toolbar-menu">
-                <button class="toolbar-btn active" data-section="trade-form" onclick="switchSection('trade-form')"><i class="fas fa-plus-circle"></i><span>فرم ثبت معاملات</span></button>
-                <button class="toolbar-btn" data-section="history" onclick="switchSection('history')"><i class="fas fa-history"></i><span>تاریخچه معاملات</span></button>
-                <button class="toolbar-btn" data-section="dashboard" onclick="switchSection('dashboard')"><i class="fas fa-chart-pie"></i><span>داشبورد ماهانه</span></button>
-                <button class="toolbar-btn" data-section="stats" onclick="switchSection('stats')"><i class="fas fa-chart-bar"></i><span>آمار/ریسک</span></button>
-                <button class="toolbar-btn" data-section="backup" onclick="switchSection('backup')"><i class="fas fa-cloud-upload-alt"></i><span>بکاپ</span></button>
+            <div class="toolbar-menu" role="navigation" aria-label="بخش‌های برنامه">
+                <button type="button" class="toolbar-btn active" data-section="trade-form" aria-current="page" onclick="switchSection('trade-form')"><i class="fas fa-plus-circle" aria-hidden="true"></i><span>فرم ثبت معاملات</span></button>
+                <button type="button" class="toolbar-btn" data-section="history" onclick="switchSection('history')"><i class="fas fa-history" aria-hidden="true"></i><span>تاریخچه معاملات</span></button>
+                <button type="button" class="toolbar-btn" data-section="dashboard" onclick="switchSection('dashboard')"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>داشبورد ماهانه</span></button>
+                <button type="button" class="toolbar-btn" data-section="stats" onclick="switchSection('stats')"><i class="fas fa-chart-bar" aria-hidden="true"></i><span>آمار/ریسک</span></button>
+                <button type="button" class="toolbar-btn" data-section="backup" onclick="switchSection('backup')"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><span>بکاپ</span></button>
             </div>
 
             <div class="toolbar-calculator">
-                <button class="calculator-btn" onclick="window.location.href='calculator/'" title="ماشین‌حساب">
-                    <i class="fas fa-calculator"></i>
+                <button type="button" class="calculator-btn" onclick="window.location.href='calculator/'" title="ماشین‌حساب" aria-label="رفتن به ماشین‌حساب">
+                    <i class="fas fa-calculator" aria-hidden="true"></i>
                     <span>ماشین‌حساب</span>
                 </button>
             </div>
@@ -171,33 +205,35 @@
                     <div class="balance-main">
                         <div class="balance-icon"><i class="fas fa-wallet"></i></div>
                         <div class="balance-info">
-                            <div class="balance-title">موجودی حساب</div>
+                            <div class="balance-title" title="سرمایه پایه به‌علاوه سود/ضرر معاملات بسته‌شده">موجودی محقق‌شده</div>
                             <div class="balance-value" id="currentBalance">$0</div>
                             <div id="currentAccountName">حساب اصلی</div>
+                            <div id="baseBalanceDisplay" class="balance-base">سرمایه پایه: $0</div>
                         </div>
                     </div>
                     <div class="balance-details">
-                        <div class="balance-detail"><div class="detail-label">سود/ضرر کل</div><div class="detail-value" id="totalPnL">$0</div></div>
+                        <div class="balance-detail"><div class="detail-label">سود/ضرر محقق‌شده</div><div class="detail-value" id="totalPnL">$0</div></div>
                         <div class="balance-detail"><div class="detail-label">ریسک کل</div><div class="detail-value" id="totalRiskPercent">0%</div></div>
                         <div class="balance-detail"><div class="detail-label">حساب فعال</div><div class="detail-value" id="activeAccountIndicator">1/1</div></div>
                     </div>
                     <div class="balance-actions">
-                        <button class="balance-btn" id="editBalanceBtn" onclick="toggleModal('balanceModal')"><i class="fas fa-edit"></i> ویرایش بالانس</button>
-                        <button class="balance-btn" id="manageAccountsBtn" onclick="toggleModal('accountModal')"><i class="fas fa-university"></i> مدیریت حساب</button>
+                        <button type="button" class="balance-btn" id="editBalanceBtn" onclick="toggleModal('balanceModal')"><i class="fas fa-edit" aria-hidden="true"></i> ویرایش سرمایه پایه</button>
+                        <button type="button" class="balance-btn" id="manageAccountsBtn" onclick="toggleModal('accountModal')"><i class="fas fa-university" aria-hidden="true"></i> مدیریت حساب</button>
                     </div>
                 </div>
 
-                <div id="balanceModal" class="modal-box">
+                <div id="balanceModal" class="modal-box" role="dialog" aria-modal="true" aria-labelledby="balanceModalTitle">
                     <div class="modal-header">
-                        <h3 class="modal-title"><i class="fas fa-edit"></i> ویرایش بالانس حساب</h3>
-                        <div class="modal-close" onclick="toggleModal('balanceModal')"><i class="fas fa-times"></i></div>
+                        <h3 class="modal-title" id="balanceModalTitle"><i class="fas fa-edit" aria-hidden="true"></i> ویرایش سرمایه پایه حساب</h3>
+                        <div class="modal-close" role="button" tabindex="0" aria-label="بستن" onclick="toggleModal('balanceModal')"><i class="fas fa-times" aria-hidden="true"></i></div>
                     </div>
                     <div class="modal-grid">
                         <div class="modal-input-group">
-                            <label class="modal-label"><i class="fas fa-wallet"></i> مبلغ جدید (دلار)</label>
-                            <input type="number" id="newBalanceInput" class="modal-input" step="0.01" min="0">
+                            <label class="modal-label" for="newBalanceInput"><i class="fas fa-wallet" aria-hidden="true"></i> سرمایه پایه جدید (دلار)</label>
+                            <input type="number" id="newBalanceInput" class="modal-input" step="0.01" min="0" inputmode="decimal">
                         </div>
                     </div>
+                    <p class="modal-hint"><i class="fas fa-info-circle" aria-hidden="true"></i> سرمایه پایه پولی است که در ابتدا وارد حساب کرده‌اید و مبنای محاسبه ریسک و بازده است. موجودی نمایش‌داده‌شده برابر سرمایه پایه به‌علاوه سود/ضرر معاملات بسته‌شده است؛ پس موجودی فعلی حساب را اینجا وارد نکنید.</p>
                     <div class="preset-buttons">
                         <button type="button" class="preset-btn" onclick="setBalancePreset(2000)">$2,000</button>
                         <button type="button" class="preset-btn" onclick="setBalancePreset(5000)">$5,000</button>
@@ -205,7 +241,7 @@
                         <button type="button" class="preset-btn" onclick="setBalancePreset(20000)">$20,000</button>
                     </div>
                     <div class="current-balance-display">
-                        <span class="current-balance-label">موجودی اولیه (مبنای محاسبه):</span>
+                        <span class="current-balance-label">سرمایه پایه فعلی (مبنای محاسبه):</span>
                         <span class="current-balance-value" id="currentBalanceDisplay">$0</span>
                     </div>
                     <div class="modal-buttons">
@@ -214,23 +250,23 @@
                     </div>
                 </div>
 
-                <div id="accountModal" class="modal-box">
+                <div id="accountModal" class="modal-box" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
                     <div class="modal-header">
-                        <h3 class="modal-title"><i class="fas fa-university"></i> مدیریت حساب‌ها</h3>
-                        <div class="modal-close" onclick="toggleModal('accountModal')"><i class="fas fa-times"></i></div>
+                        <h3 class="modal-title" id="accountModalTitle"><i class="fas fa-university" aria-hidden="true"></i> مدیریت حساب‌ها</h3>
+                        <div class="modal-close" role="button" tabindex="0" aria-label="بستن" onclick="toggleModal('accountModal')"><i class="fas fa-times" aria-hidden="true"></i></div>
                     </div>
                     <div class="accounts-list-container" id="accountsListContainer"></div>
                     <div class="modal-grid">
                         <div class="modal-input-group">
-                            <label class="modal-label"><i class="fas fa-signature"></i> نام حساب جدید</label>
-                            <input type="text" id="newAccountName" class="modal-input">
+                            <label class="modal-label" for="newAccountName"><i class="fas fa-signature" aria-hidden="true"></i> نام حساب جدید</label>
+                            <input type="text" id="newAccountName" class="modal-input input-rtl">
                         </div>
                         <div class="modal-input-group">
-                            <label class="modal-label"><i class="fas fa-money-bill-wave"></i> موجودی اولیه (دلار)</label>
-                            <input type="number" id="newAccountBalance" class="modal-input" step="0.01" min="0">
+                            <label class="modal-label" for="newAccountBalance"><i class="fas fa-money-bill-wave" aria-hidden="true"></i> سرمایه پایه اولیه (دلار)</label>
+                            <input type="number" id="newAccountBalance" class="modal-input" step="0.01" min="0" inputmode="decimal">
                         </div>
                         <div class="modal-input-group">
-                            <label class="modal-label"><i class="fas fa-crown"></i> سطح VIP (Bitunix)</label>
+                            <label class="modal-label" for="newAccountVip"><i class="fas fa-crown" aria-hidden="true"></i> سطح VIP (Bitunix)</label>
                             <select id="newAccountVip" class="modal-input"></select>
                         </div>
                     </div>
@@ -266,16 +302,16 @@
                             <div class="prices-section">
                                 <div class="prices-title"><i class="fas fa-chart-line"></i> قیمت‌های معامله</div>
                                 <div class="prices-grid">
-                                    <div class="form-group"><label><i class="fas fa-arrow-down"></i> قیمت ورود</label><input type="text" id="entryPrice" required class="price-display"></div>
-                                    <div class="form-group"><label><i class="fas fa-shield-alt"></i> حد ضرر</label><input type="text" id="stopLoss" required class="price-display"></div>
-                                    <div class="form-group"><label><i class="fas fa-bullseye"></i> حد سود</label><input type="text" id="takeProfit" required class="price-display"></div>
+                                    <div class="form-group"><label for="entryPrice"><i class="fas fa-arrow-down" aria-hidden="true"></i> قیمت ورود</label><input type="text" inputmode="decimal" id="entryPrice" required class="price-display" autocomplete="off"></div>
+                                    <div class="form-group"><label for="stopLoss"><i class="fas fa-shield-alt" aria-hidden="true"></i> حد ضرر</label><input type="text" inputmode="decimal" id="stopLoss" required class="price-display" autocomplete="off"></div>
+                                    <div class="form-group"><label for="takeProfit"><i class="fas fa-bullseye" aria-hidden="true"></i> حد سود</label><input type="text" inputmode="decimal" id="takeProfit" required class="price-display" autocomplete="off"></div>
                                 </div>
                             </div>
 
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label for="riskPercent"><i class="fas fa-percentage"></i> ریسک (% از بالانس)</label>
-                                    <input type="text" id="riskPercent" required>
+                                    <input type="text" inputmode="decimal" id="riskPercent" required autocomplete="off">
                                     <div class="quick-risk-buttons">
                                         <button type="button" class="quick-risk-btn" onclick="setRiskPercent(0.25)">0.25%</button>
                                         <button type="button" class="quick-risk-btn" onclick="setRiskPercent(0.5)">0.5%</button>
@@ -283,7 +319,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="feePercent"><i class="fas fa-receipt"></i> کارمزد کل (%) <span class="auto-chip">خودکار</span></label>
-                                    <input type="text" id="feePercent" class="price-display" readonly tabindex="-1">
+                                    <input type="text" inputmode="decimal" id="feePercent" class="price-display" readonly tabindex="-1">
                                     <div class="fee-info"><i class="fas fa-info-circle"></i><span id="feeAutoText">مجموع کارمزد ورود و خروج</span></div>
                                 </div>
                                 <div class="form-group">
@@ -319,8 +355,8 @@
                             </div>
 
                             <div class="form-grid journal-fields">
-                                <div class="form-group" style="grid-column: 1 / -1;">
-                                    <label for="strategy"><i class="fas fa-chess"></i> استراتژی / ستاپ</label>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="strategy"><i class="fas fa-chess"></i> استراتژی / ستاپ</label>
                                     <div class="strategy-row">
                                         <select id="strategy"></select>
                                         <button type="button" class="strategy-btn" onclick="addStrategy()">+ جدید</button>
@@ -409,7 +445,7 @@
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-arrow-up"></i></div><div class="stat-label">سود کل</div><div class="stat-value positive" id="totalProfit">$0</div></div>
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-arrow-down"></i></div><div class="stat-label">ضرر کل</div><div class="stat-value negative" id="totalLoss">$0</div></div>
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-percentage"></i></div><div class="stat-label">نرخ موفقیت</div><div class="stat-value neutral-stat" id="winRate">0%</div></div>
-                            <div class="stat-card"><div class="stat-icon"><i class="fas fa-receipt"></i></div><div class="stat-label">کارمزد کل</div><div class="stat-value fee-stat" id="totalFees">$0</div></div>
+                                <div class="stat-card"><div class="stat-icon"><i class="fas fa-receipt"></i></div><div class="stat-label">کارمزد کل (بسته‌شده‌ها)</div><div class="stat-value fee-stat" id="totalFees">$0</div></div>
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-trophy"></i></div><div class="stat-label">بیشترین سود</div><div class="stat-value positive" id="maxProfit">$0</div></div>
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-label">بیشترین ضرر</div><div class="stat-value negative" id="maxLoss">$0</div></div>
                             <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-label">معاملات باز</div><div class="stat-value neutral-stat" id="openTrades">0</div></div>
@@ -418,14 +454,14 @@
                             <h3 class="detailed-stats-title"><i class="fas fa-chart-simple"></i> آمار تفصیلی</h3>
                             <div class="stats-grid">
                                 <div class="stats-row">
-                                    <div class="stats-item"><span class="stats-label">موجودی اولیه:</span><span class="stats-value" id="initialBalance">$0</span></div>
-                                    <div class="stats-item"><span class="stats-label">موجودی فعلی:</span><span class="stats-value" id="currentBalanceStats">$0</span></div>
-                                    <div class="stats-item"><span class="stats-label">سود و ضرر:</span><span class="stats-value" id="totalPnLStats">$0</span></div>
+                                    <div class="stats-item"><span class="stats-label">سرمایه پایه:</span><span class="stats-value" id="initialBalance">$0</span></div>
+                                    <div class="stats-item"><span class="stats-label">موجودی محقق‌شده:</span><span class="stats-value" id="currentBalanceStats">$0</span></div>
+                                    <div class="stats-item"><span class="stats-label">سود و ضرر محقق‌شده:</span><span class="stats-value" id="totalPnLStats">$0</span></div>
                                 </div>
                                 <div class="stats-row">
                                     <div class="stats-item"><span class="stats-label">درصد سود:</span><span class="stats-value percentage-box" id="profitPercentage">0%</span></div>
-                                    <div class="stats-item"><span class="stats-label">سود خالص:</span><span class="stats-value positive-box" id="netProfit">$0</span></div>
-                                    <div class="stats-item"><span class="stats-label">ضرر خالص:</span><span class="stats-value negative-box" id="netLoss">$0</span></div>
+                                    <div class="stats-item"><span class="stats-label">مجموع سودها (خالص کارمزد):</span><span class="stats-value positive-box" id="netProfit">$0</span></div>
+                                    <div class="stats-item"><span class="stats-label">مجموع ضررها (خالص کارمزد):</span><span class="stats-value negative-box" id="netLoss">$0</span></div>
                                 </div>
                                 <div class="stats-row">
                                     <div class="stats-item"><span class="stats-label">تعداد کل معاملات:</span><span class="stats-value" id="totalTradesStats">0</span></div>
@@ -450,7 +486,8 @@
                         <div class="backup-container">
                             <div class="backup-card">
                                 <div class="backup-header"><i class="fas fa-download"></i><h3>دریافت پشتیبان</h3></div>
-                                <p class="backup-description">از تمام اطلاعات و تصاویر خود یک فایل ZIP پشتیبان بگیرید.</p>
+                                <p class="backup-description">از تمام اطلاعات و تصاویر خود یک فایل ZIP پشتیبان بگیرید. فایل پشتیبان رمزنگاری نشده است؛ آن را در جای امن نگه دارید.</p>
+                                <p id="lastBackupInfo" class="backup-meta"></p>
                                 <button class="btn-backup" onclick="exportData()"><i class="fas fa-file-export"></i> دانلود پشتیبان (ZIP)</button>
                             </div>
                             <div class="backup-card">
@@ -466,11 +503,11 @@
         </div>
     </div>
 
-    <script defer src="fees.js?v=11"></script>
-    <script defer src="script.js?v=11"></script>
+    <script defer src="fees.js?v=12"></script>
+    <script defer src="script.js?v=12"></script>
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=11').catch(() => {}));
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' }).catch(() => {}));
         }
     </script>
 </body>

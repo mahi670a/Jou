@@ -2295,3 +2295,87 @@ button:active { transform: scale(0.98); }
 .logo-j { color: #4ade80; }
 .logo-m { color: #f87171; }
 @media (max-width: 900px) { .logo-text { font-size: 1.15rem; } }
+
+/* ---- Accessibility helpers ---- */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* ---- Clear separation between base capital and realized equity ---- */
+.balance-base { color: #8c9bb5; font-size: 0.78rem; margin-top: 2px; }
+.modal-hint {
+    margin: 12px 0 4px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(122, 162, 255, 0.08);
+    border: 1px solid rgba(122, 162, 255, 0.22);
+    color: #b9c6dd;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+.modal-hint i { color: var(--accent); margin-top: 5px; flex-shrink: 0; }
+.backup-meta { color: var(--muted); font-size: 0.82rem; margin: -8px 0 14px; }
+
+/* Persian text inputs inside modals must not inherit the LTR monospace rule used for numeric inputs. */
+input[type="text"].modal-input.input-rtl,
+input.modal-input.input-rtl {
+    font-family: var(--font);
+    direction: rtl;
+    text-align: right;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+/* ---- Backup / import progress overlay (always visible above the page) ---- */
+.progress-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 9, 18, 0.82);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+.progress-overlay.active { display: flex; }
+.progress-overlay .backup-progress {
+    width: min(560px, 100%);
+    margin: 0;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.progress-overlay .backup-progress.active { display: block; }
+.progress-overlay .progress-text {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-weight: 600;
+    text-align: center;
+    font-size: 0.95rem;
+}
+.progress-overlay .progress-bar-container { height: 10px; border-radius: 999px; background: #1c2942; }
+.progress-overlay .progress-bar { border-radius: 999px; background: linear-gradient(90deg, var(--accent), #34d399); }
+.progress-overlay .backup-status { color: var(--profit); text-align: center; font-size: 0.85rem; }
+.progress-overlay .cancel-import-container { margin-top: 18px; text-align: center; }
+.progress-overlay #cancelImportBtn { margin: 0 auto; }
+
+/* ---- Calculator validation state ---- */
+.calc-grid input.is-invalid {
+    border-color: var(--loss) !important;
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18) !important;
+}
