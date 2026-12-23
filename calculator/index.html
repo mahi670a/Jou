@@ -3,14 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ماشین‌حساب | JournalMe</title>
+    <title>ماشین‌حساب ریسک و حجم معامله | JournalMe</title>
+    <meta name="description" content="ماشین‌حساب رایگان حجم پوزیشن، مارجین، حد ضرر، حد سود و کارمزد معاملات فیوچرز با پشتیبانی از سطح‌های VIP بیت‌یونیکس؛ کاملاً آفلاین.">
+    <link rel="canonical" href="https://journalme.ir/calculator/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="JournalMe">
+    <meta property="og:title" content="ماشین‌حساب ریسک و حجم معامله | JournalMe">
+    <meta property="og:description" content="حجم پوزیشن، مارجین و سود/ضرر خالص را با احتساب کارمزد و سطح VIP محاسبه کنید؛ کاملاً آفلاین.">
+    <meta property="og:url" content="https://journalme.ir/calculator/">
+    <meta property="og:image" content="https://journalme.ir/icons/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="ماشین‌حساب ریسک و حجم معامله | JournalMe">
+    <meta name="twitter:description" content="حجم پوزیشن، مارجین و سود/ضرر خالص را با احتساب کارمزد و سطح VIP محاسبه کنید؛ کاملاً آفلاین.">
+    <meta name="twitter:image" content="https://journalme.ir/icons/icon-512.png">
 
     <!-- Apple Web App Mode -->
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="JournalMe">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <link rel="stylesheet" href="../fonts/fonts.css?v=8">
+    <link rel="preload" href="../fonts/webfonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../fonts/fonts.css?v=12">
 
     <!-- Apple Touch Icon -->
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -23,10 +38,10 @@
     <meta name="theme-color" content="#0f172a">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="../vendor/fontawesome/css/fa.css?v=8">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css?v=12">
 
     <!-- همان استایل ژورنال: نوار بالا، کارت‌ها، فرم‌ها و رنگ‌ها -->
-    <link rel="stylesheet" href="../style.css?v=11">
+    <link rel="stylesheet" href="../style.css?v=12">
 
     <style>
         /* فقط چیزهایی که مخصوص ماشین‌حساب است */
@@ -118,7 +133,7 @@
                                         <button type="button" class="quick-risk-btn" data-risk="0.5" onclick="setRiskPercent(0.5)">0.5%</button>
                                         <button type="button" class="quick-risk-btn" data-risk="1" onclick="setRiskPercent(1)">1%</button>
                                     </div>
-                                    <div class="calc-hint"><i class="fas fa-info-circle"></i> ضرر کل (با احتساب کارمزد) دقیقاً همین درصد از سرمایه خواهد بود</div>
+                                    <div class="calc-hint"><i class="fas fa-info-circle"></i> کارمزد ورود و خروج داخل همین درصد ریسک لحاظ می‌شود</div>
                                 </div>
 
                                 <div class="form-group">
@@ -224,7 +239,7 @@
 
                         <div class="calc-note">
                             <i class="fas fa-check-circle" style="margin-top:3px;"></i>
-                            <span>ضرر واقعی شما دقیقاً برابر (سرمایه × درصد ریسک) خواهد بود؛ کارمزد ورود و خروج داخل همین ریسک حساب شده است.</span>
+                            <span>ضرر کل در حد ضرر برابر «سرمایه × درصد ریسک» است و کارمزد ورود و خروج داخل همین ریسک لحاظ شده است. کارمزد خروج به‌صورت تقریبی و بر مبنای ارزش پوزیشن در لحظه ورود محاسبه می‌شود؛ کارمزد واقعی به قیمت لحظه خروج بستگی دارد.</span>
                         </div>
                     </section>
                 </div>
@@ -232,7 +247,7 @@
         </div>
     </div>
 
-    <script src="../fees.js?v=8"></script>
+    <script src="../fees.js?v=12"></script>
     <script>
         const FIELDS = ['capital', 'riskPercent', 'stop', 'entry', 'rr', 'leverage', 'vipLevel', 'entryOrderType', 'exitOrderType'];
         const DEFAULTS = { capital: '2000', riskPercent: '0.5', stop: '0.25', entry: '1000', rr: '3', leverage: '5', vipLevel: 'vip0', entryOrderType: DEFAULT_ENTRY_ORDER, exitOrderType: DEFAULT_EXIT_ORDER };
@@ -282,25 +297,46 @@
             calculate();
         }
 
+        function readNum(id) {
+            const raw = $(id).value.trim();
+            if (raw === '') return NaN;
+            const n = Number(raw);
+            return Number.isFinite(n) ? n : NaN;
+        }
+
         function calculate() {
-            const capital = parseFloat($('capital').value) || 0;
-            const riskPercent = parseFloat($('riskPercent').value) || 0;
-            const stop = (parseFloat($('stop').value) || 0) / 100;
-            const rr = parseFloat($('rr').value) || 0;
-            const leverage = parseFloat($('leverage').value) || 1;
-            const entry = parseFloat($('entry').value) || 0;
+            const capital = readNum('capital');
+            const riskPercent = readNum('riskPercent');
+            const stopPercent = readNum('stop');
+            const rr = readNum('rr');
+            const leverage = readNum('leverage');
+            const entry = readNum('entry');
+            const checks = [
+                ['capital', capital > 0],
+                ['riskPercent', riskPercent > 0 && riskPercent <= 100],
+                ['stop', stopPercent > 0 && stopPercent < 100],
+                ['rr', rr >= 0],
+                ['leverage', leverage >= 1],
+                ['entry', entry > 0]
+            ];
+            checks.forEach(([id, ok]) => {
+                const input = $(id);
+                const empty = input.value.trim() === '';
+                input.classList.toggle('is-invalid', !ok && !empty);
+            });
             const vip = $('vipLevel').value;
             const entryFee = getFeeRate(vip, $('entryOrderType').value);
             const exitFee = getFeeRate(vip, $('exitOrderType').value);
 
-            if (capital <= 0 || riskPercent <= 0 || stop <= 0 || entry <= 0) {
+            if (checks.some(([, ok]) => !ok)) {
                 ['position-value', 'margin-value', 'entry-fee', 'exit-fee', 'total-fee', 'gross-loss', 'loss-value', 'profit-value']
                     .forEach(id => setText(id, '$0.00'));
-                setText('quantity-value', '0.000000');
+                setText('quantity-value', '0');
                 setText('rr-gross', '1:0.00');
                 setText('rr-net', '1:0.00');
                 return;
             }
+            const stop = stopPercent / 100;
 
             // ریسک کل به دلار، شامل کارمزد ورود و خروج:
             // riskAmount = position × stop + position × (entryFee + exitFee)
@@ -314,7 +350,7 @@
 
             setText('position-value', '$' + position.toFixed(2));
             setText('margin-value', '$' + (position / leverage).toFixed(2));
-            setText('quantity-value', (position / entry).toFixed(6));
+            setText('quantity-value', (position / entry).toLocaleString('en-US', { maximumFractionDigits: 8 }));
             setText('entry-fee', '$' + entryFeeAmount.toFixed(2));
             setText('exit-fee', '$' + exitFeeAmount.toFixed(2));
             setText('total-fee', '$' + (entryFeeAmount + exitFeeAmount).toFixed(2));
@@ -389,7 +425,12 @@
             updateRiskButtonsActive(parseFloat($('riskPercent').value) || 0);
             updateBadges();
             calculate();
-        });
+    });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js?v=12', { updateViaCache: 'none' }).catch(() => {}));
+        }
     </script>
 </body>
 </html>
