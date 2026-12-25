@@ -1,6 +1,6 @@
 // JournalMe service worker — full offline shell (app, fonts, icons and libraries)
 // Whenever any local asset changes, bump VERSION here and the ?v= query strings in the HTML files.
-const VERSION = 'journalme-v15.6';
+const VERSION = 'journalme-v16.0';
 
 const FONT_WEIGHTS = ['Thin', 'ExtraLight', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'];
 const VAZIRMATN = FONT_WEIGHTS.map(w => `fonts/webfonts/Vazirmatn-${w}.woff2`);
@@ -10,14 +10,14 @@ const CORE = [
   './', 'index.html',
   'calculator/', 'calculator/index.html',
   // styles, scripts and manifest
-  'style.css?v=15.6', 'ui.css?v=15.6', 'theme.css?v=15.6', 'redesign.js?v=15.6',
-  'fonts/fonts.css?v=15.6',
-  'vendor/fontawesome/css/all.min.css?v=15.6',
-  'fees.js?v=15.6', 'script.js?v=15.6', 'sync.js?v=15.6',
+  'style.css?v=15.5', 'ui.css?v=15.5', 'premium.css?v=16.0',
+  'fonts/fonts.css?v=15.5',
+  'vendor/fontawesome/css/all.min.css?v=15.5',
+  'fees.js?v=15.5', 'script.js?v=15.5', 'sync.js?v=15.5',
   'manifest.json',
   // third-party libraries, now self-hosted
-  'vendor/chart.umd.min.js?v=15.6',
-  'vendor/jszip.min.js?v=15.6',
+  'vendor/chart.umd.min.js?v=15.5',
+  'vendor/jszip.min.js?v=15.5',
   // fonts
   ...VAZIRMATN,
   'vendor/fontawesome/webfonts/fa-solid-900.woff2',
