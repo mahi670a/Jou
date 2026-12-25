@@ -1,0 +1,95 @@
+/* JournalMe 15.6: dark redesign, loaded last */
+:root{--bg:#0d0f1a;--card:#171a2b;--raised:#202439;--line:#2b3049;--text:#eef0fa;--muted:#9aa0bd;--accent:#6366f1;--profit:#2fd197;--loss:#ff6b81;--open:#f5b54a;color-scheme:dark}
+html,body{background:var(--bg)!important;color:var(--text)}
+.main-wrapper .container{max-width:1240px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.section,.dashboard-section,.open-trades-container,.modal-box,.close-modal-content,.details-modal-content,.stat-card,.dashboard-stat-card,.backup-card,.balance-detail,.detailed-stats-table,.growth-chart-container,.monthly-chart-container,.adv-stats>*{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:none!important}
+.section-title{border-bottom:0!important;padding:0!important;margin-bottom:16px!important;color:var(--text)!important;font-weight:800;font-size:1.15rem!important}
+.section-title i{display:none}
+button:hover,.stat-card:hover,.dashboard-stat-card:hover,.backup-card:hover{transform:none!important}
+/* header cards */
+.balance-container{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,3fr);gap:12px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.balance-main{background:linear-gradient(135deg,#6366f1,#4338ca);border-radius:20px;padding:18px 22px;margin:0!important}
+.balance-main *{color:#fff!important}.balance-icon{display:none!important}
+.balance-value{font-size:clamp(2rem,4.5vw,2.8rem)!important;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.balance-details{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}
+.balance-detail{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-width:0!important}
+.detail-value{background:none!important;border:0!important;box-shadow:none!important;font-size:1.3rem;font-weight:800}
+.balance-detail .detail-label{color:var(--muted)!important}
+.balance-actions{grid-column:1/-1;display:flex!important;gap:8px!important;justify-content:flex-end}
+/* inputs and buttons */
+input:not([type=file]):not([type=checkbox]),select,textarea{background-color:var(--bg)!important;border:1.5px solid var(--line)!important;border-radius:14px!important;color:var(--text)!important;min-height:48px;font-size:16px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(99,102,241,.25)!important}
+label{color:var(--muted)!important;font-weight:500}
+.btn-primary,.modal-btn-primary,.btn-backup{background:var(--accent)!important;color:#fff!important;border-radius:14px!important;box-shadow:none!important}
+.btn-warning,.balance-btn,.preset-btn,.quick-risk-btn,.modal-btn-secondary,.btn-secondary,.month-btn{background:var(--raised)!important;border:1px solid var(--line)!important;color:var(--text)!important;border-radius:12px!important;box-shadow:none!important}
+.form-actions{background:none!important;border:0!important}.form-actions .btn-primary{flex:1}
+.prices-section,.fee-info-box,.risk-summary-section{background:none!important;border:0!important;padding:0!important}
+.prices-title{display:none}
+/* long / short switch */
+#type.jm-hidden{position:absolute;opacity:0;pointer-events:none;width:1px;min-height:0}
+.jm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border-radius:14px}
+.jm-seg button{border:0;border-radius:11px;min-height:40px;background:none;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.jm-seg button[data-v=buy].on{background:var(--profit);color:#06241a}.jm-seg button[data-v=sell].on{background:var(--loss);color:#2e070d}
+/* lists, tables */
+.open-trade-item,.account-item,.stats-item{background:var(--raised)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+.trades-table-container{background:none!important;border:0!important}
+.trades-table th,.monthly-trades-table th{background:var(--raised)!important;color:var(--muted)!important;border:0!important}
+.trades-table td,.monthly-trades-table td{border-color:var(--line)!important;background:transparent}
+.stat-icon{background:var(--raised)!important;color:var(--accent)!important;box-shadow:none!important}
+.stat-value,.dashboard-stat-value{font-weight:800;direction:ltr;unicode-bidi:isolate}
+/* navigation: top on iPad/desktop, bottom on phone */
+.toolbar,.toolbar-menu{background:var(--bg)!important;border-color:var(--line)!important;box-shadow:none!important}
+.toolbar-btn{border:0!important;border-radius:99px!important;background:none!important;box-shadow:none!important}
+.toolbar-btn.active{background:var(--accent)!important;color:#fff!important}.toolbar-btn.active i{color:#fff!important}
+.toolbar-calculator .calculator-btn{background:var(--card)!important;border:1px solid var(--line)!important;color:#a5a8ff!important;border-radius:99px!important}
+@media (min-width:700px) and (max-width:900px){
+ .toolbar-menu{top:calc(56px + var(--safe-t))!important;bottom:auto!important;height:62px!important;padding:4px 8px!important}
+ .main-wrapper{margin-top:calc(118px + var(--safe-t))!important;padding-bottom:16px!important}
+}
+@media (max-width:900px){.balance-container{grid-template-columns:1fr}}
+@media (max-width:600px){
+ .main-wrapper{padding-left:8px!important;padding-right:8px!important}
+ .main-wrapper .container,.main-content{padding:0!important}
+ .section,.dashboard-section{padding:14px!important}
+ .balance-main{text-align:center;justify-content:center!important}
+ .balance-details{gap:6px!important}.balance-detail{padding:8px 2px!important}.detail-label{font-size:.7rem!important}.balance-detail .detail-value{font-size:1rem}
+ .balance-actions>*{flex:1;font-size:.8rem!important;justify-content:center}
+ .prices-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ .prices-grid label{font-size:.75rem!important;white-space:nowrap}.prices-grid label i{display:none}
+ .prices-grid input{width:100%;min-width:0;padding:0 4px!important;text-align:center}
+ .toolbar-menu .toolbar-btn{font-size:.62rem!important;white-space:nowrap!important;padding:4px 0!important;border-radius:14px!important}
+}
+.modal-btn-success{background:var(--accent)!important;color:#fff!important;box-shadow:none!important}
+.section,.dashboard-section,.open-trades-container{padding:20px!important}
+.jm-seg button{width:100%;min-width:0;margin:0;padding:0!important}
+.jm-seg{min-width:0}
+.open-trades-container{margin-top:16px}
+.form-actions{background:var(--card)!important;padding:10px 0!important}
+.balance-actions{margin:0!important}
+@media (max-width:600px){.section,.dashboard-section,.open-trades-container{padding:14px!important}}
+
+/* ---- design A ---- */
+:root{--bg:#0a0b10;--card:#13151d;--raised:#1b1e28;--line:#252936;--accent:#c8f560}
+.section,.dashboard-section,.open-trades-container,.balance-detail,.stat-card,.dashboard-stat-card,.backup-card,.detailed-stats-table,.growth-chart-container,.monthly-chart-container{border-color:transparent!important;border-radius:22px!important}
+.balance-main{background:var(--card);border-radius:22px}.balance-main .balance-value{color:var(--accent)!important}
+.btn-primary,.modal-btn-primary,.modal-btn-success,.btn-backup,.jm-add{background:var(--accent)!important;color:#0b1005!important;font-weight:800;border-radius:14px!important}
+.btn-primary *,.modal-btn-success *,.btn-backup *{color:#0b1005!important}
+.toolbar,.toolbar-menu{background:var(--bg)!important}
+.toolbar-btn.active{background:var(--raised)!important;color:var(--accent)!important}.toolbar-btn.active i{color:var(--accent)!important}
+.toolbar-calculator .calculator-btn{color:var(--accent)!important}
+.form-actions{position:static!important;background:none!important}
+.risk-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important}.risk-summary-title{display:none}
+.risk-summary-item{background:var(--raised)!important;border:0!important;border-radius:16px!important;text-align:center}
+.section.jm-home{background:none!important;border:0!important;padding:0!important}
+.jm-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px}
+.jm-p{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;min-width:0}
+.jm-p small{color:var(--muted)}.jm-p h3{font-size:1rem;margin-bottom:8px}
+.jm-big{font-size:clamp(2.4rem,6vw,3.8rem);font-weight:800;line-height:1.3;direction:ltr;align-self:flex-start}
+.jm-g{color:var(--profit)}.jm-r{color:var(--loss)}.jm-o{color:var(--open)}#jmMonth,.jm-row b{direction:ltr;unicode-bidi:isolate}
+.jm-chart{position:relative;height:300px;margin-top:12px}
+.jm-row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer}
+.jm-empty{color:var(--muted);padding:20px 0}.jm-add{margin-top:auto;border:0;min-height:52px;font:inherit;font-weight:800;cursor:pointer}
+.jm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}.jm-kpis b{font-size:1.6rem;direction:ltr;align-self:flex-start}
+@media (max-width:900px){.jm-grid{grid-template-columns:1fr}.jm-kpis{grid-template-columns:repeat(2,1fr);gap:10px}.jm-chart{height:200px}}
+@media (max-width:600px){.jm-p{padding:14px}.jm-grid{gap:10px}.risk-summary{gap:6px!important}.risk-summary-value{font-size:.95rem!important}.toolbar-menu .toolbar-btn{font-size:.56rem!important}}
+#balanceSection.hidden-section{display:none!important}

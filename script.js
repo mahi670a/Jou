@@ -46,32 +46,6 @@ function formatPersianDate(date, withTime = true) {
     return toPersianDateWithEnglishNumbers(date, withTime);
 }
 
-const DIGIT_MAP = { '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
-
-function normalizeDigits(str) {
-    return String(str ?? '').split('').map(c => DIGIT_MAP[c] || c).join('');
-}
-
-// Strict number parser: accepts Persian/Arabic digits, Persian decimal separator (٫) and
-// sensible comma grouping. Returns NaN for anything that is not a complete finite number.
-function parseStrictNumber(value) {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
-    if (value == null) return NaN;
-    let s = normalizeDigits(String(value)).trim();
-    if (!s) return NaN;
-    s = s.replace(/[\s\u00a0\u200c\u200f\u200e]/g, '').replace(/٬/g, '').replace(/٫/g, '.');
-    if (s.includes('.') && s.includes(',')) {
-        s = s.replace(/,/g, '');
-    } else if (s.includes(',')) {
-        if (/^[+-]?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
-        else if (/^[+-]?\d+,\d+$/.test(s)) s = s.replace(',', '.');
-        else return NaN;
-    }
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
-    const n = Number(s);
-    return Number.isFinite(n) ? n : NaN;
-}
-
 function toNumber(str) {
     const n = parseStrictNumber(str);
     return Number.isFinite(n) ? n : 0;
@@ -356,7 +330,7 @@ class TradingJournalDB {
     async backup() {
         const accounts = await this.getAccounts();
         const trades = await this.getAllTrades();
-        const settings = await this.getAllSettings();
+        const settings = (await this.getAllSettings()).filter(s => !String(s.key).startsWith('sync'));
         return { accounts, trades, settings, exportDate: new Date().toISOString(), version: '4.1' };
     }
 
@@ -370,6 +344,25 @@ class TradingJournalDB {
             tx.onabort = () => reject(tx.error || new Error('aborted'));
         });
         return Promise.all([clear('trades'), clear('accounts'), clear('settings')]);
+    }
+
+    // Replace everything in ONE transaction: if anything fails (or the app is closed
+    // half-way) the browser rolls back and the previous data stays untouched.
+    replaceAll(accountsArr, tradesArr, settingsArr) {
+        this.checkReady();
+        return new Promise((resolve, reject) => {
+            const tx = this.db.transaction(['trades', 'accounts', 'settings'], 'readwrite');
+            tx.oncomplete = () => resolve();
+            tx.onabort = () => reject(tx.error && tx.error.name === 'QuotaExceededError'
+                ? new Error('⚠️ فضای ذخیره‌سازی کافی نیست؛ اطلاعات قبلی دست‌نخورده ماند.')
+                : (tx.error || new Error('بازیابی انجام نشد؛ اطلاعات قبلی دست‌نخورده ماند.')));
+            try {
+                const put = (name, rows) => { const st = tx.objectStore(name); st.clear(); rows.forEach(r => st.put(r)); };
+                put('accounts', accountsArr);
+                put('trades', tradesArr);
+                put('settings', settingsArr);
+            } catch (e) { tx.abort(); reject(e); }
+        });
     }
 
     async upgradeOldTrades() {
@@ -440,7 +433,7 @@ function updateDetailedStats() {
     const totalPnL = calculateTotalPnL();
     if (el('currentBalanceStats')) el('currentBalanceStats').textContent = formatCurrency(initialAccountBalance + totalPnL);
     const tpnl = el('totalPnLStats');
-    if (tpnl) { tpnl.textContent = (totalPnL >= 0 ? '+' : '') + formatCurrency(Math.abs(totalPnL)); tpnl.style.color = totalPnL >= 0 ? '#10b981' : '#ef4444'; }
+    if (tpnl) { tpnl.textContent = formatSigned(totalPnL); tpnl.style.color = totalPnL >= 0 ? '#10b981' : '#ef4444'; }
     const profitPct = initialAccountBalance > 0 ? (totalPnL / initialAccountBalance) * 100 : 0;
     const pp = el('profitPercentage');
     if (pp) { pp.textContent = (profitPct >= 0 ? '+' : '') + profitPct.toFixed(2) + '%'; pp.className = profitPct >= 0 ? 'stats-value percentage-box' : 'stats-value percentage-box negative'; }
@@ -813,13 +806,17 @@ function updateBalanceDisplay() {
     if (el('activeAccountIndicator')) el('activeAccountIndicator').textContent = `${accounts.findIndex(a => a.id === activeAccountId) + 1}/${accounts.length}`;
     const pnl = calculateTotalPnL();
     const tpnl = el('totalPnL');
-    if (tpnl) { tpnl.textContent = (pnl >= 0 ? '+' : '') + formatCurrency(Math.abs(pnl)); tpnl.style.color = pnl >= 0 ? '#10b981' : '#ef4444'; }
+    if (tpnl) { tpnl.textContent = formatSigned(pnl); tpnl.style.color = pnl >= 0 ? '#10b981' : '#ef4444'; }
 }
 
 function getEquity() { return (initialAccountBalance || 0) + calculateTotalPnL(); }
 
 function formatCurrency(num) {
     return '$' + parseFloat(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatSigned(num) {
+    const v = Math.round((Number(num) || 0) * 100) / 100;
+    return (v > 0 ? '+' : (v < 0 ? '−' : '')) + formatCurrency(Math.abs(v));
 }
 function formatNumber(num) {
     const n = parseFloat(num);
@@ -989,6 +986,13 @@ function calculateRisk() {
     return r;
 }
 
+// Fees of an existing position: its size is fixed on the exchange, only the fee rate varies.
+function feesForSize(t, feePct) {
+    const totalFee = (t.positionValue || 0) * feePct / 100;
+    return { totalFeePercent: feePct, totalFee, feeEntry: totalFee / 2, feeExit: totalFee / 2,
+        netProfit: (t.potentialProfit || 0) - totalFee };
+}
+
 // When an account's VIP level changes, re-estimate fees of its still-open trades as well.
 async function recalculateOpenTradesForAccount(accountId, vipLevel) {
     try {
@@ -997,20 +1001,8 @@ async function recalculateOpenTradesForAccount(accountId, vipLevel) {
         const updated = [];
         for (const t of all) {
             if (t.status !== 'open') continue;
-            const base = (Number.isFinite(t.baseBalanceAtEntry) && t.baseBalanceAtEntry > 0)
-                ? t.baseBalanceAtEntry
-                : (t.riskPercent > 0 && t.totalRiskAmount > 0 ? t.totalRiskAmount * 100 / t.riskPercent : NaN);
-            const m = computeRiskMetrics({
-                type: t.type, entryPrice: t.entryPrice, stopLoss: t.stopLoss, takeProfit: t.takeProfit,
-                riskPercent: t.riskPercent, feePct, baseBalance: base
-            });
-            if (!m) continue;
-            t.totalFeePercent = feePct;
-            t.feeEntry = m.feeEntry; t.feeExit = m.feeExit; t.totalFee = m.totalFee;
-            t.positionSize = m.positionSize; t.positionValue = m.positionValue;
-            t.potentialProfit = m.potentialProfit; t.netProfit = m.netProfit;
-            t.riskRewardRatio = m.riskRewardRatio; t.totalRiskAmount = m.totalRisk;
-            if (!(t.baseBalanceAtEntry > 0)) t.baseBalanceAtEntry = base;
+            Object.assign(t, feesForSize(t, feePct));
+            t.totalRiskAmount = t.positionSize * Math.abs(t.entryPrice - t.stopLoss) + t.totalFee;
             updated.push(t);
         }
         if (updated.length) await db.saveTrades(updated);
@@ -1113,6 +1105,12 @@ document.getElementById('tradeForm').addEventListener('submit', async function(e
                 const same = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y));
                 if (same(cp, orig.takeProfit) && !same(trade.takeProfit, orig.takeProfit)) { trade.closedPrice = trade.takeProfit; exitFollowed = true; }
                 else if (same(cp, orig.stopLoss) && !same(trade.stopLoss, orig.stopLoss)) { trade.closedPrice = trade.stopLoss; exitFollowed = true; }
+            }
+            const unchanged = ['type', 'entryPrice', 'stopLoss', 'riskPercent'].every(k => trade[k] === orig[k]);
+            if (unchanged && orig.positionSize > 0) {
+                for (const k of ['positionSize', 'positionValue', 'totalRiskAmount', 'totalFeePercent', 'totalFee', 'feeEntry', 'feeExit']) trade[k] = orig[k];
+                trade.potentialProfit = orig.positionSize * Math.abs(trade.takeProfit - trade.entryPrice);
+                trade.netProfit = trade.potentialProfit - (orig.totalFee || 0);
             }
             if (orig.actualFee != null) {
                 trade.actualFee = orig.actualFee;
@@ -1272,7 +1270,7 @@ async function showTradeDetails(tradeId) {
         const diff = t.type === 'buy' ? t.closedPrice - t.entryPrice : t.entryPrice - t.closedPrice;
         const gross = t.positionSize * diff;
         const gp = document.getElementById('detail-gross-pnl');
-        gp.textContent = (gross >= 0 ? '+' : '') + formatCurrency(Math.abs(gross));
+        gp.textContent = formatSigned(gross);
         gp.style.color = gross >= 0 ? '#10b981' : '#ef4444';
         setTxt('detail-fee-deducted', formatCurrency(t.totalFee || 0));
         if (t.closedDate) setTxt('detail-closed-date', formatPersianDate(t.closedDate, true));
@@ -1368,6 +1366,9 @@ async function confirmCloseTrade() {
         updated.feeExit = actualFee / 2;
         updated.actualFee = actualFee;
         updated.netProfit = (Number(updated.potentialProfit) || 0) - actualFee;
+    } else if (updated.actualFee != null) {
+        delete updated.actualFee;
+        Object.assign(updated, feesForSize(updated, updated.totalFeePercent || 0));
     }
     if (closeScreenshotData) {
         updated.exitScreenshot = closeScreenshotData;
@@ -1473,6 +1474,7 @@ async function deleteTrade(id) {
     if (!confirm('از حذف این معامله اطمینان دارید؟')) return;
     const ok = await deleteTradeFromDB(id);
     if (!ok) return;
+    if (editingTradeId === id) resetForm();
     loadTrades();
     updateStats();
     updateDetailedStats();
@@ -1515,7 +1517,7 @@ async function addNewAccount() {
     if (!name) { showNotification('نام حساب را وارد کنید.', 'error'); return; }
     if (!Number.isFinite(balance) || balance <= 0) { showNotification('سرمایه پایه اولیه معتبر وارد کنید.', 'error'); return; }
     if (accounts.find(a => a.name.toLowerCase() === name.toLowerCase())) { showNotification('این نام قبلاً وجود دارد.', 'error'); return; }
-    const newId = accounts.length > 0 ? Math.max(...accounts.map(a => a.id)) + 1 : 1;
+    const newId = Date.now();   // unique across synced devices
     accounts.push({ id: newId, name, balance: Math.round(balance * 100) / 100, vipLevel: vip });
     const saved = await saveAccountsToDB();
     if (!saved) { accounts = accounts.filter(a => a.id !== newId); showNotification('خطا در ذخیره حساب جدید.', 'error'); return; }
@@ -1623,7 +1625,7 @@ function updateMonthlyDashboard() {
         if (p > 0) prof++; else if (p < 0) loss++;
     });
     const tp = document.getElementById('monthlyTotalPnL');
-    tp.textContent = (totalPnL >= 0 ? '+' : '') + formatCurrency(Math.abs(totalPnL));
+    tp.textContent = formatSigned(totalPnL);
     tp.style.color = totalPnL >= 0 ? '#10b981' : '#ef4444';
     document.getElementById('monthlyProfitable').textContent = prof;
     document.getElementById('monthlyLoss').textContent = loss;
@@ -1703,21 +1705,24 @@ async function exportData() {
         const pd = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).replace(/\//g, '-');
         const fileName = `crypto-journal-${pd}.zip`;
         const content = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+        if (isImportCancelled) { hideProgress(); return; }
         showProgress('دانلود...', 100);
-        await db.saveSetting('lastBackupAt', String(Date.now()));
-        await updateLastBackupInfo();
+        const markSaved = async () => { await db.saveSetting('lastBackupAt', String(Date.now())); await updateLastBackupInfo(); };
 
         if (window.navigator.standalone && navigator.canShare) {
             const file = new File([content], fileName, { type: 'application/zip' });
             if (navigator.canShare({ files: [file] })) {
-                try { await navigator.share({ files: [file], title: fileName }); hideProgress(); showNotification('آماده ذخیره شد.', 'success'); return; }
-                catch (e) { if (e && e.name === 'AbortError') { hideProgress(); return; } }
+                hideProgress();
+                showShareButton(file, markSaved);
+                return;
             }
         }
         const url = URL.createObjectURL(content);
         const link = document.createElement('a');
-        link.href = url; link.download = fileName; link.click();
+        link.href = url; link.download = fileName;
+        document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
+        await markSaved();
         setTimeout(hideProgress, 2000);
         showNotification('دانلود شد.', 'success');
     } catch (e) {
@@ -1725,10 +1730,32 @@ async function exportData() {
     } finally { isImportCancelled = false; }
 }
 
+// iOS home-screen apps only allow the share sheet directly from a tap,
+// so once the ZIP is ready we ask for one more tap.
+function showShareButton(file, onSaved) {
+    const old = document.getElementById('shareBackupOverlay'); if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'shareBackupOverlay';
+    Object.assign(wrap.style, { position: 'fixed', inset: '0', zIndex: '10001', background: 'rgba(0,0,0,0.75)', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', justifyContent: 'center', padding: '24px' });
+    const make = (text, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'modal-btn ' + cls; b.textContent = text; b.style.flex = 'none'; b.style.minWidth = '220px'; wrap.appendChild(b); return b; };
+    make('ذخیره فایل بکاپ', 'modal-btn-primary').onclick = async () => {
+        try {
+            await navigator.share({ files: [file] });
+            wrap.remove();
+            await onSaved();
+            showNotification('بکاپ ذخیره شد.', 'success');
+        } catch (e) {
+            if (!e || e.name !== 'AbortError') showNotification('اشتراک‌گذاری ممکن نشد.', 'error');
+        }
+    };
+    make('انصراف', 'modal-btn-secondary').onclick = () => wrap.remove();
+    document.body.appendChild(wrap);
+}
+
 // ---------- Backup import: validation & sanitizing ----------
-const MAX_IMPORT_BYTES = 512 * 1024 * 1024;          // maximum ZIP file size
-const MAX_IMPORTED_IMAGES = 5000;                     // maximum number of images inside the ZIP
-const MAX_IMPORTED_IMAGE_CHARS = 256 * 1024 * 1024;  // approximate decompressed images budget (base64 chars)
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024 * 1024;          // maximum ZIP file size
+const MAX_IMPORTED_IMAGES = 30000;                     // maximum number of images inside the ZIP
+const MAX_IMPORTED_IMAGE_CHARS = 2 * 1024 * 1024 * 1024;  // approximate decompressed images budget (base64 chars)
 const ALLOWED_IMPORT_SETTINGS = ['customStrategies', 'lastBackupAt', 'migV4'];
 
 function importValidationError(message) {
@@ -1864,47 +1891,12 @@ async function importData() {
     const fileInput = document.getElementById('backupFile');
     const file = fileInput.files[0];
     if (!file) { showNotification('فایل ZIP انتخاب کنید.', 'error'); return; }
-    if (file.size > MAX_IMPORT_BYTES) { showNotification('حجم فایل بیش از حد مجاز (۵۱۲ مگابایت) است.', 'error'); fileInput.value = ''; return; }
+    if (file.size > MAX_IMPORT_BYTES) { showNotification('حجم فایل بیش از حد مجاز (۲ گیگابایت) است.', 'error'); fileInput.value = ''; return; }
     if (!confirm('اطلاعات فعلی جایگزین می‌شود. ادامه؟')) return;
 
     isImportCancelled = false;
     importStartTime = Date.now();
-    let snapshot = null, wiped = false;
-    let failedCount = 0, skippedTrades = 0;
-    const restore = async () => {
-        if (!wiped || !snapshot) return;
-        try {
-            await db.clearAll();
-            await db.saveAccounts(snapshot.accounts || []);
-            await db.saveTrades(snapshot.trades || []);
-            if (snapshot.settings) {
-                for (const s of snapshot.settings) await db.saveSetting(s.key, s.value);
-            }
-            if (snapshot.activeId) await db.saveSetting('activeAccountId', snapshot.activeId);
-            const snapCs = (snapshot.settings || []).find(s => s.key === 'customStrategies');
-            try {
-                const parsedCs = snapCs ? JSON.parse(snapCs.value || '[]') : [];
-                customStrategies = Array.isArray(parsedCs) ? parsedCs.filter(x => typeof x === 'string') : [];
-            } catch (e) { customStrategies = []; }
-            await loadAccountsFromDB();
-            await loadTradesFromDB();
-            updateBalanceDisplay();
-            updateAccountsList();
-            loadTrades();
-            loadOpenTrades();
-            updateStats();
-            updateDetailedStats();
-            updateTotalRisk();
-            updateGrowthChart();
-            updateMonthlyGrowthChart();
-            setInitialMonthBasedOnLastTrade();
-            updateMonthlyDashboard();
-            refreshStrategyList();
-            syncAutoFee();
-            calculateRisk();
-        } catch (e) { console.error('restore error:', e); }
-        wiped = false;
-    };
+    let skippedTrades = 0;
 
     try {
         if (typeof JSZip === 'undefined') throw importValidationError('کتابخانه خواندن فایل ZIP بارگذاری نشده است.');
@@ -1967,45 +1959,27 @@ async function importData() {
         skippedTrades = sanitized.skipped;
 
         showProgress('ذخیره...', 70);
-        snapshot = await db.backup();
-        snapshot.activeId = await db.getSetting('activeAccountId');
-        await db.clearAll();
-        wiped = true;
-
-        await db.saveAccounts(cleanAccounts);
-        accounts = cleanAccounts;
+        const settingsMap = new Map();
         for (const s of rawSettings) {
-            if (!s || typeof s.key !== 'string' || !ALLOWED_IMPORT_SETTINGS.includes(s.key)) continue;
+            if (!s || !ALLOWED_IMPORT_SETTINGS.includes(s.key)) continue;
             if (typeof s.value !== 'string' && typeof s.value !== 'number') continue;
-            try { await db.saveSetting(s.key, String(s.value)); } catch (e) { console.warn('skip setting', s.key); }
+            settingsMap.set(s.key, String(s.value));
         }
-        const cs = rawSettings.find(s => s && s.key === 'customStrategies');
-        if (cs && typeof cs.value === 'string') {
-            try {
-                const parsedCs = JSON.parse(cs.value || '[]');
-                customStrategies = Array.isArray(parsedCs) ? [...new Set(parsedCs.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean))] : [];
-            } catch (e) { customStrategies = []; }
-        } else { customStrategies = []; }
-        await db.saveSetting('customStrategies', JSON.stringify(customStrategies));
-        await db.saveSetting('migV4', '1');
-        await db.saveSetting('activeAccountId', String(desiredActiveId));
-
-        let savedCount = 0;
-        const batch = 20, totalT = cleanTrades.length;
-        for (let i = 0; i < totalT; i += batch) {
-            if (isImportCancelled) { await restore(); showNotification('لغو و بازگردانی اطلاعات قبلی', 'warning'); hideProgress(); return; }
-            const b = cleanTrades.slice(i, i + batch);
-            for (const t of b) {
-                try { await db.saveTrade(t); savedCount++; }
-                catch (e) {
-                    if (e.message.includes('فضا')) { isImportCancelled = true; await restore(); hideProgress(); showNotification(e.message, 'error'); return; }
-                    failedCount++;
-                    console.error('خطا در ذخیره معامله', t.id, e);
-                }
-            }
-            showProgress(`ذخیره ${Math.min(i + b.length, totalT)}/${totalT}`, 70 + Math.floor((Math.min(i + b.length, totalT) / Math.max(1, totalT)) * 25));
-            await new Promise(r => setTimeout(r, 5));
-        }
+        let strategies = [];
+        try {
+            const parsed = JSON.parse(settingsMap.get('customStrategies') || '[]');
+            if (Array.isArray(parsed)) strategies = [...new Set(parsed.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean))];
+        } catch (e) { strategies = []; }
+        settingsMap.set('customStrategies', JSON.stringify(strategies));
+        settingsMap.set('migV4', '1');
+        settingsMap.set('activeAccountId', String(desiredActiveId));
+        // The restored ZIP is itself a backup, so the next sync need not ask for another one.
+        settingsMap.set('lastBackupAt', String(Date.now()));
+        if (localStorage.getItem('jm_device') && confirm('در همگام‌سازی بعدی، سرور هم دقیقاً مثل این بکاپ شود؟\nتأیید: موارد اضافه سرور حذف می‌شوند (پیش از اجرا تعداد را می‌بینید).\nلغو: ادغام امن، چیزی حذف نمی‌شود.'))
+            settingsMap.set('syncMirror15', '1');
+        await db.replaceAll(cleanAccounts, cleanTrades, [...settingsMap].map(([key, value]) => ({ key, value })));
+        accounts = cleanAccounts;
+        customStrategies = strategies;
 
         activeAccountId = desiredActiveId;
         activeAccount = accounts.find(a => a.id === activeAccountId) || accounts[0];
@@ -2031,19 +2005,16 @@ async function importData() {
         await updateLastBackupInfo();
         fileInput.value = '';
         setTimeout(hideProgress, 1500);
-        if (failedCount > 0 || skippedTrades > 0) {
-            const parts = [];
-            if (failedCount > 0) parts.push(`${failedCount} معامله ذخیره نشد`);
-            if (skippedTrades > 0) parts.push(`${skippedTrades} رکورد نامعتبر نادیده گرفته شد`);
-            showNotification(`⚠️ بارگذاری شد (${savedCount} از ${backupData.trades.length})؛ ${parts.join(' و ')}.`, 'warning');
+        if (skippedTrades > 0) {
+            showNotification(`⚠️ بارگذاری شد (${cleanTrades.length} از ${backupData.trades.length})؛ ${skippedTrades} رکورد نامعتبر نادیده گرفته شد.`, 'warning');
         } else {
-            showNotification(`✅ بارگذاری شد. ${savedCount} معامله برای ${accounts.length} حساب`, 'success');
+            showNotification(`✅ بارگذاری شد. ${cleanTrades.length} معامله برای ${accounts.length} حساب`, 'success');
         }
         checkStorage();
     } catch (e) {
         if (e && e.isImportValidation) console.warn('Backup rejected:', e.message);
         else console.error(e);
-        await restore(); hideProgress();
+        hideProgress();
         showNotification('❌ ' + (e.message || 'خطا در خواندن فایل'), 'error');
     } finally { isImportCancelled = false; }
 }
@@ -2094,17 +2065,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     const typeEl = document.getElementById('type');
     if (typeEl) typeEl.addEventListener('change', calculateRisk);
-
-    const nb = document.getElementById('newBalanceInput');
-    if (nb) nb.addEventListener('input', function() {
-        const v = toNumber(this.value);
-        if (v > 0) this.value = Math.round(v * 100) / 100;
-    });
-    const nab = document.getElementById('newAccountBalance');
-    if (nab) nab.addEventListener('input', function() {
-        const v = toNumber(this.value);
-        if (v > 0) this.value = Math.round(v * 100) / 100;
-    });
 
     const dm = document.getElementById('detailsModal');
     if (dm) dm.addEventListener('click', e => { if (e.target === dm) closeDetailsModal(); });

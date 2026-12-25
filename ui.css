@@ -1,0 +1,66 @@
+/* JournalMe UI refresh (15.2): presentation only */
+:root { --radius: 16px; }
+body, .stat-value, .stats-value, td, input { font-variant-numeric: tabular-nums; }
+.section, .dashboard-section { border-radius: var(--radius); }
+input, select, textarea { border-radius: 10px !important; transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(122,162,255,.18) !important; }
+button:active { transform: scale(.98); }
+#tradeForm input[type="text"], #tradeForm input[type="datetime-local"], #tradeForm select, #tradeForm textarea { background-color: #0d1627; border: 1px solid #2b3a58; }
+.trades-table tbody tr:hover { background: rgba(122,162,255,.06); }
+
+/* performance cards: icon beside label and value */
+.stats-container { display: grid !important; grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 10px !important; }
+.stats-container .stat-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 12px !important; margin: 0; text-align: start; }
+.stats-container .stat-icon { grid-row: span 2; margin: 0 !important; font-size: 1.1rem !important; color: var(--muted); }
+.stats-container .stat-label { margin: 0 !important; font-size: .8rem; color: var(--muted); }
+.stats-container .stat-value { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; font-size: 1.25rem !important; min-width: 0; overflow-wrap: anywhere; }
+
+/* three price fields always share one row */
+#tradeForm .prices-grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+
+@media (min-width: 641px) {
+    #tradeForm .form-grid:not(.journal-fields) { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+    .trades-table { min-width: 0 !important; width: 100%; }
+    .trades-table th, .trades-table td { padding: 8px 3px !important; font-size: .76rem !important; }
+    .trades-table .crypto-badge { padding: 2px 4px; }
+    .trades-table .crypto-badge i { display: none; }
+    .trades-table td.actions { display: table-cell; white-space: normal; max-width: 84px; }
+    .trades-table .btn-icon { width: 36px; height: 36px; margin: 2px; padding: 0; }
+}
+@media (max-width: 900px) {
+    .stats-container { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+@media (max-width: 640px) {
+    .main-wrapper .container, .main-content { padding-left: 2px !important; padding-right: 2px !important; }
+    #dashboard-section, .dashboard-section, .section { padding: 12px !important; }
+    #balanceSection { padding: 12px !important; gap: 10px !important; }
+    #balanceSection button { min-height: 42px; }
+    #tradeForm .prices-section { padding: 10px !important; }
+    #tradeForm .prices-grid { gap: 6px !important; }
+    #tradeForm .prices-grid label { font-size: .78rem; white-space: nowrap; }
+    #tradeForm .prices-grid label i { display: none; }
+    #tradeForm .prices-grid input { padding-left: 6px !important; padding-right: 6px !important; }
+    #tradeForm .form-actions { display: flex; gap: 8px; }
+    #tradeForm .form-actions button { flex: 1; min-height: 48px; }
+    .stats-container { gap: 8px !important; }
+    .stats-container .stat-card { padding: 10px !important; grid-template-columns: 1fr; }
+    .stats-container .stat-icon { display: none; }
+    .hist-filters select { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active { transform: none; } }
+.notification { top: calc(76px + env(safe-area-inset-top, 0px)) !important; width: max-content; }
+#tradeForm .fee-info, #tradeForm .fee-info span { white-space: normal; min-width: 0; }
+#tradeForm .risk-summary { grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
+@media (min-width: 641px) and (max-width: 1100px) {
+    .trades-table td.actions { min-width: 80px; max-width: none; text-align: center; }
+    .trades-table .btn-icon { width: 34px; height: 34px; min-width: 0; min-height: 0; }
+    .monthly-trades-table { min-width: 0 !important; width: 100%; }
+    .monthly-trades-table th, .monthly-trades-table td { padding: 8px 3px !important; font-size: .76rem !important; }
+}
+#tradeForm .fee-info { flex-wrap: wrap; width: 100%; overflow-wrap: anywhere; font-size: .72rem; }
+#tradeForm .fee-info { position: static; display: block; width: auto; margin: 4px 0 0; padding: 0; transform: none; text-align: start; white-space: normal; }
+#tradeForm .form-group:has(.fee-info) { min-width: 0; height: auto; overflow: visible; }
+#tradeForm .fee-info i { margin-inline-end: 4px; }
+#tradeForm .quick-risk-buttons { width: 100%; min-width: 0; display: flex; gap: 6px; } #tradeForm .quick-risk-btn { flex: 1 1 0; min-width: 0 !important; margin: 0; padding-left: 2px !important; padding-right: 2px !important; }

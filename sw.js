@@ -1,6 +1,6 @@
 // JournalMe service worker — full offline shell (app, fonts, icons and libraries)
 // Whenever any local asset changes, bump VERSION here and the ?v= query strings in the HTML files.
-const VERSION = 'journalme-v12';
+const VERSION = 'journalme-v15.6';
 
 const FONT_WEIGHTS = ['Thin', 'ExtraLight', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'];
 const VAZIRMATN = FONT_WEIGHTS.map(w => `fonts/webfonts/Vazirmatn-${w}.woff2`);
@@ -10,14 +10,14 @@ const CORE = [
   './', 'index.html',
   'calculator/', 'calculator/index.html',
   // styles, scripts and manifest
-  'style.css?v=12',
-  'fonts/fonts.css?v=12',
-  'vendor/fontawesome/css/all.min.css?v=12',
-  'fees.js?v=12', 'script.js?v=12',
+  'style.css?v=15.6', 'ui.css?v=15.6', 'theme.css?v=15.6', 'redesign.js?v=15.6',
+  'fonts/fonts.css?v=15.6',
+  'vendor/fontawesome/css/all.min.css?v=15.6',
+  'fees.js?v=15.6', 'script.js?v=15.6', 'sync.js?v=15.6',
   'manifest.json',
   // third-party libraries, now self-hosted
-  'vendor/chart.umd.min.js?v=12',
-  'vendor/jszip.min.js?v=12',
+  'vendor/chart.umd.min.js?v=15.6',
+  'vendor/jszip.min.js?v=15.6',
   // fonts
   ...VAZIRMATN,
   'vendor/fontawesome/webfonts/fa-solid-900.woff2',
@@ -54,18 +54,20 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Everything the app needs is same-origin. Other origins are left to the network.
   if (url.origin !== self.location.origin) return;
+  // Sync data must never be cached.
+  if (url.pathname.includes('/api/')) return;
 
-  // Navigations: network first so a fresh HTML is picked up when online, cached shell when offline.
+  // Navigations: cache first, so the app opens instantly even on a weak or filtered connection.
+  // New versions arrive when sw.js changes (VERSION bump).
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
+      if (url.pathname.endsWith('/calculator')) return Response.redirect(url.pathname + '/', 302);
       const cache = await caches.open(VERSION);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
       try {
-        const res = await fetch(req, { cache: 'no-cache' });
-        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-        return res;
+        return await fetch(req);
       } catch (err) {
-        const hit = await cache.match(req, { ignoreSearch: true });
-        if (hit) return hit;
         const shell = await cache.match('index.html');
         if (shell) return shell;
         return new Response('شما آفلاین هستید و نسخه کش‌شده در دسترس نیست.', {
