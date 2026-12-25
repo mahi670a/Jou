@@ -3,10 +3,10 @@
 body, .stat-value, .stats-value, td, input { font-variant-numeric: tabular-nums; }
 .section, .dashboard-section { border-radius: var(--radius); }
 input, select, textarea { border-radius: 10px !important; transition: border-color .15s, box-shadow .15s; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(122,162,255,.18) !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(45,251,145,.18) !important; }
 button:active { transform: scale(.98); }
-#tradeForm input[type="text"], #tradeForm input[type="datetime-local"], #tradeForm select, #tradeForm textarea { background-color: #0d1627; border: 1px solid #2b3a58; }
-.trades-table tbody tr:hover { background: rgba(122,162,255,.06); }
+#tradeForm input[type="text"], #tradeForm input[type="datetime-local"], #tradeForm select, #tradeForm textarea { background-color: #0a1210; border: 1px solid #21332b; }
+.trades-table tbody tr:hover { background: rgba(45,251,145,.06); }
 
 /* performance cards: icon beside label and value */
 .stats-container { display: grid !important; grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 10px !important; }
