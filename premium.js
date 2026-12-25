@@ -1,23 +1,30 @@
 (() => {
-  const head = document.querySelector('.toolbar-header');
-  if (!head) return;
-  const b = document.createElement('button');
-  b.type = 'button'; b.id = 'sideToggle';
-  b.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i>';
-  head.appendChild(b);
+  const bar = document.querySelector('.toolbar');
+  const fit = () => document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px');
+  if (bar) { fit(); addEventListener('resize', fit); document.fonts.ready.then(fit); }
   document.querySelectorAll('.toolbar-btn, .calculator-btn').forEach(x => x.title = x.textContent.trim());
-  const set = mini => {
-    document.body.classList.toggle('side-mini', mini);
-    b.setAttribute('aria-expanded', String(!mini));
-    b.setAttribute('aria-label', mini ? 'باز کردن منو' : 'جمع کردن منو');
-    setTimeout(() => dispatchEvent(new Event('resize')), 200);
+
+  // دکمه‌های لانگ/شورت؛ select اصلی منبع داده باقی می‌ماند
+  const sel = document.getElementById('type');
+  if (!sel) return;
+  const seg = document.createElement('div');
+  seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع معامله');
+  seg.innerHTML = '<button type="button" data-v="buy">لانگ</button><button type="button" data-v="sell">شورت</button>';
+  sel.after(seg);
+  sel.style.display = 'none';
+  const paint = () => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.value)));
+  seg.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    sel.value = b.dataset.v;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    paint();
   };
-  let saved = null;
-  try { saved = localStorage.getItem('jm-side'); } catch {}
-  set(saved ? saved === 'mini' : innerWidth < 1100);
-  b.onclick = () => {
-    const mini = !document.body.classList.contains('side-mini');
-    set(mini);
-    try { localStorage.setItem('jm-side', mini ? 'mini' : 'full'); } catch {}
-  };
+  for (const name of ['editTrade', 'resetForm']) {
+    const original = window[name];
+    window[name] = function (...args) { const r = original.apply(this, args); paint(); return r; };
+  }
+  sel.form.addEventListener('reset', () => setTimeout(paint));
+  paint();
 })();
