@@ -62,4 +62,13 @@
   document.querySelector('.calc-reset')?.addEventListener('click', () => setTimeout(journalCapital));
   if (window.Chart) Chart.register({ id: 'jmTheme', afterInit: () => queueMicrotask(paintCharts) });
   setTheme(root.dataset.theme || 'light');
+  // Pulse a figure when it changes, so live updates are visible.
+  document.querySelectorAll('#currentBalance,#totalPnL,#historyNetPnl,#position-value,#margin-value,#quantity-value,#loss-value').forEach(el => {
+    let last = el.textContent;
+    new MutationObserver(() => {
+      if (el.textContent === last) return;
+      last = el.textContent;
+      el.classList.remove('jm-pop'); void el.offsetWidth; el.classList.add('jm-pop');
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
 })();

@@ -963,6 +963,7 @@ function fundsPanelHTML() {
             <button type="button" onclick="moveFunds('deposit')">افزایش سرمایه</button>
             <button type="button" onclick="moveFunds('loss')" ${free < 0 ? '' : 'disabled'}>کسر ضرر از سرمایه</button>
         </div>
+        <button type="button" class="funds-fix" onclick="toggleModal('balanceModal')">اصلاح مبلغ سرمایه پایه</button>
         ${ledgerHTML()}
     </div>`;
 }

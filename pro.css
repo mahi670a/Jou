@@ -156,3 +156,35 @@ html body.calc-page .quick-risk-btn.is-active{background:#c6ff3d!important;borde
 .modal-lead,.modal-hint,.section-desc,.eyebrow,.results-eyebrow,.section-heading p,.form-card-head p,.field-help,.backup-description,.sidebar-footer,.topbar-copy,.calc-copy small,.monthly-chart-container p,.growth-chart-container p,.calc-card-head p,.calc-intro,.calc-autosave,.result-hero-note,.calc-note,.calc-footer,.calc-privacy{display:none!important}
 body.calc-page .calc-main{padding-top:20px}
 :root[data-theme=dark] body .mobile-topbar{background:#0d1f1c!important}
+
+/* v16.7 */
+.toolbar{height:100dvh}
+a.toolbar-calc{text-decoration:none}
+.toolbar .toolbar-calculator,.mobile-calc-link{display:none!important}
+.funds-fix{margin-top:8px;background:none;border:0;padding:6px 0;text-decoration:underline;color:inherit;opacity:.7;font:inherit;font-size:11px;cursor:pointer}
+@media(max-width:900px){html body .toolbar{height:calc(72px + var(--safe-b))}html body .toolbar-menu{grid-template-columns:repeat(6,minmax(0,1fr))}.toolbar-btn{font-size:9px!important;padding-inline:0}}
+/* history: one tidy row, no sideways scroll */
+@media(min-width:1121px){
+ html body .trades-table{min-width:0;width:100%}
+ html body .trades-table th,html body .trades-table td{padding:10px 6px;white-space:nowrap;vertical-align:middle}
+ .trades-table .trade-identity{gap:7px}
+ .trades-table .trade-meta-line{flex-wrap:wrap;column-gap:5px;row-gap:0;max-width:150px}
+ .trades-table .trade-meta-sep{display:none}
+ .trades-table .price-stack{display:flex;flex-wrap:nowrap;gap:10px}
+ .trades-table .price-pair{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+ .trades-table .table-actions{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-end}
+ html body .trades-table .btn-icon{width:32px;height:32px;min-width:32px;min-height:32px}
+}
+@media(min-width:1121px) and (max-width:1260px){.trades-table .asset-mark{display:none}}
+/* motion */
+@keyframes jm-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes jm-pop{40%{transform:scale(1.07);filter:brightness(1.25)}}
+.active-section,.history-summary-card,.trade-row{animation:jm-in .35s ease backwards}
+.history-summary-card:nth-child(2){animation-delay:.05s}.history-summary-card:nth-child(3){animation-delay:.1s}.history-summary-card:nth-child(4){animation-delay:.15s}
+.jm-pop{animation:jm-pop .45s ease}
+.history-summary-card,.result-mini,.scenario{transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.history-summary-card:hover,.result-mini:hover,.scenario:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(5,96,79,.16)}}
+.toolbar-btn,.balance-btn,.btn-icon,.preset-btn{transition:transform .15s,background .2s,color .2s}
+.toolbar-btn:active,.balance-btn:active,.btn-icon:active,.preset-btn:active{transform:scale(.93)}
+.toolbar-btn.active i{animation:jm-pop .45s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
