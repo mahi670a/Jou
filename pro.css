@@ -366,3 +366,18 @@ html body .btn-primary{position:relative;overflow:hidden;animation:jm-glow 2.6s 
 :root[data-theme=dark] body .type-btn[data-type=sell].active{background:linear-gradient(120deg,#f0456a,#ff7a8e);color:#1c050a;box-shadow:0 0 20px rgba(255,107,129,.4)}
 :root[data-theme=dark] body .type-btn.active i{color:inherit}
 :root[data-theme=dark] .balance-value{text-shadow:0 0 22px rgba(150,180,255,.55)}
+
+/* v17.0: calm dark theme for long sessions (soft slate, muted accents, no glow) */
+:root[data-theme=dark]{--bg:#16191f;--bg-deep:#121419;--paper:#1d2129;--surface:#1d2129;--surface-2:#232833;--surface-3:#2a303c;--line:#2d333f;--line-strong:#3b4352;--ink:#dce0e8;--ink-2:#c0c6d2;--muted:#9aa3b3;--faint:#747e8f;--lime:#86bfb0;--lime-bright:#9dcfc2;--lime-ink:#a9d6ca;--lime-soft:#22332f;--profit:#83c69d;--profit-soft:#1f3028;--loss:#e0929a}
+:root[data-theme=dark] body{background:var(--bg)!important}
+:root[data-theme=dark] body::after{display:none}
+:root[data-theme=dark] body .toolbar,:root[data-theme=dark] body .mobile-topbar{background:#1a1e25!important}
+:root[data-theme=dark] body .balance-container,:root[data-theme=dark] body .risk-summary-section,:root[data-theme=dark] body .history-summary-card--pnl,:root[data-theme=dark] body .calc-results{background:#222834!important;border:1px solid var(--line-strong)!important;box-shadow:none;animation:none}
+:root[data-theme=dark] body .form-card,:root[data-theme=dark] body .history-summary-card:not(.history-summary-card--pnl),:root[data-theme=dark] body .growth-chart-container,:root[data-theme=dark] body .monthly-chart-container{background:var(--surface);border-color:var(--line);box-shadow:none}
+:root[data-theme=dark] body #tradeForm input:not([type=file]),:root[data-theme=dark] body #tradeForm select,:root[data-theme=dark] body #tradeForm textarea,:root[data-theme=dark] body .jdate-btn{background:#181b22;border-color:var(--line-strong)}
+:root[data-theme=dark] body #tradeForm :is(input,select,textarea):focus,:root[data-theme=dark] body .form-card:focus-within{border-color:var(--lime);box-shadow:none}
+:root[data-theme=dark] body .btn-primary,:root[data-theme=dark] body .toolbar-btn.active{background:var(--lime)!important;color:#101815!important;box-shadow:none;animation:none}
+:root[data-theme=dark] body .btn-primary::after{display:none}
+:root[data-theme=dark] body .type-btn[data-type=buy].active{background:#4f9a75;color:#fff;box-shadow:none}
+:root[data-theme=dark] body .type-btn[data-type=sell].active{background:#b9606a;color:#fff;box-shadow:none}
+:root[data-theme=dark] body .balance-value{text-shadow:none}
