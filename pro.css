@@ -292,3 +292,34 @@ html body #tradeForm input#date{-webkit-appearance:none;appearance:none;display:
 /* the saved card sits at the bottom so it never covers the app's own message */
 .saved{top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(max-width:900px){.saved{bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
+
+/* v16.14: narrower desktop windows (901-1120px) keep the risk column beside the inputs */
+@media(min-width:901px){
+ html body #trade-form-section .trade-form{display:grid;align-items:start}
+ html body #trade-form-section .trade-form>:not(.form-aside){grid-column:1;grid-row:auto;min-width:0}
+ html body #trade-form-section .trade-form>.form-aside{grid-column:2;grid-row:1/span 12;position:sticky;top:10px;display:block;align-self:start}
+ html body #trade-form-section .form-aside .risk-summary-section{display:block;padding:12px}
+ html body #trade-form-section .form-aside .risk-summary{display:flex;flex-direction:column;gap:6px}
+ html body #trade-form-section .form-aside .risk-summary-item{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;width:auto}
+ html body:has(#trade-form-section.active-section) #notes{height:52px;min-height:52px;padding-block:8px}
+}
+@media(min-width:901px) and (max-width:1060px){
+ html body:has(#trade-form-section.active-section){
+  .card-basic .form-grid{grid-template-columns:1fr 1.3fr}
+  .card-basic .form-grid>:last-child{grid-column:1/-1}
+  .balance-container{flex-wrap:wrap}
+ }
+}
+
+/* v16.15: large monitors - use the width and scale everything up */
+html body #tradeForm #notes{overflow-x:hidden;overflow-y:auto;resize:none;white-space:pre-wrap}
+:root{--z:1}
+@media(min-width:1500px) and (min-height:760px){:root{--z:1.2}}
+@media(min-width:1800px) and (min-height:860px){:root{--z:1.35}}
+@media(min-width:2400px) and (min-height:1150px){:root{--z:1.7}}
+@media(min-width:1500px) and (min-height:760px){
+ html:root,html body{--content-max:1500px;--sidebar-w:calc(188px * var(--z))}
+ html body .toolbar{zoom:var(--z);width:188px;height:calc(100dvh / var(--z))}
+ html body .main-wrapper,html body .calc-main,html body .calc-topbar{zoom:var(--z)}
+ html body .calc-main{max-width:1400px;margin-inline:auto}
+}

@@ -81,11 +81,19 @@
       beforeUpdate(chart) {
         if (chart.config.type !== 'line') return;
         chart.data.datasets.forEach(d => {
-          const color = `rgb(${rgb()})`;
+          const up = rgb(), down = neon() ? '255,92,108' : '224,49,75';
+          const falls = i => i > 0 && Number(d.data[i]?.y ?? d.data[i]) < Number(d.data[i - 1]?.y ?? d.data[i - 1]);
+          const color = `rgb(${up})`;
+          const dot = c => `rgb(${falls(c.dataIndex) ? down : up})`;
+          // green while the curve rises, red on every losing leg
+          d.segment = {
+            borderColor: c => `rgb(${c.p1.parsed.y < c.p0.parsed.y ? down : up})`,
+            backgroundColor: c => `rgba(${c.p1.parsed.y < c.p0.parsed.y ? down : up},.22)`
+          };
           Object.assign(d, {
             borderColor: color, borderWidth: 3, fill: true, cubicInterpolationMode: 'monotone',
             pointRadius: c => c.dataIndex === c.dataset.data.length - 1 ? 5 : 0,
-            pointHoverRadius: 7, pointHitRadius: 16, pointBackgroundColor: color,
+            pointHoverRadius: 7, pointHitRadius: 16, pointBackgroundColor: dot, pointHoverBackgroundColor: dot,
             pointBorderColor: neon() ? '#151a17' : '#fff', pointBorderWidth: 2,
             backgroundColor: c => {
               const area = c.chart.chartArea;
@@ -106,16 +114,6 @@
         o.scales.y.border.dash = [4, 5];
         o.plugins.legend.display = false;
         Object.assign(o.plugins.tooltip, { backgroundColor: '#111512', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
-      },
-      beforeDatasetDraw(chart) {
-        if (chart.config.type !== 'line') return;
-        chart.ctx.save();
-        chart.ctx.shadowColor = `rgba(${rgb()},.45)`;
-        chart.ctx.shadowBlur = 12;
-        chart.ctx.shadowOffsetY = 4;
-      },
-      afterDatasetDraw(chart) {
-        if (chart.config.type === 'line') chart.ctx.restore();
       }
     });
   };
