@@ -1,0 +1,151 @@
+/* JournalMe 16.1 — polish, dark mode, calculator drawer */
+:root{--radius-lg:18px;--radius-xl:22px}
+input,.result-hero-value,.result-mini strong,.scenario strong{font-variant-numeric:tabular-nums}
+input[inputmode="decimal"]{direction:ltr;text-align:right;font-weight:600}
+input,select,textarea{min-height:46px}
+:focus-visible{outline:3px solid #7fae2c;outline-offset:2px}
+.theme-btn{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;font-size:16px}
+.filled{box-shadow:0 0 0 3px var(--lime)!important}
+.calc-drawer{position:fixed;inset:0;z-index:900;visibility:hidden;transition:visibility .25s}
+.calc-drawer.open{visibility:visible}
+.calc-drawer .scrim{position:absolute;inset:0;background:rgba(3,12,9,.55);opacity:0;transition:opacity .25s}
+.calc-drawer .panel{position:absolute;top:0;bottom:0;left:0;width:min(480px,100%);display:flex;flex-direction:column;background:var(--bg);box-shadow:var(--shadow-modal);transform:translateX(-102%);transition:transform .25s ease}
+.calc-drawer.open .scrim{opacity:1}.calc-drawer.open .panel{transform:none}
+.calc-drawer header{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + var(--safe-t)) 16px 8px;background:#0b211a;color:#f6f4ea;font-size:16px}
+.calc-drawer header button{width:40px;height:40px;border:0;border-radius:10px;background:#ffffff1a;color:inherit;font-size:18px;cursor:pointer}
+.calc-drawer iframe{flex:1;width:100%;border:0}
+@media(max-width:600px){.calc-drawer .panel{top:5vh;width:100%;border-radius:22px 22px 0 0;overflow:hidden;transform:translateY(102%)}}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.chips button,.send-bar button{min-height:38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font:600 13px var(--font-sans);cursor:pointer}
+.chips button.on{background:var(--lime);border-color:var(--lime);color:#1b2a07}
+.copyable{cursor:copy}
+html.embed .calc-topbar,html.embed .calc-intro,html.embed .calc-footer,html.embed .field-help,html.embed .calc-card-head p,html.embed .calc-autosave{display:none!important}
+html.embed .calc-main{padding:12px 12px 210px;margin:0;max-width:none}
+html.embed .calc-grid{display:flex;flex-direction:column;gap:12px}
+html.embed .calc-card{position:static;padding:16px;max-height:none}
+html.embed .calc-fields--three,html.embed .calc-fields--two{grid-template-columns:1fr 1fr;gap:10px}
+html.embed .calc-fields--three>:first-child{grid-column:1/-1}
+html.embed .calc-mobile-summary{display:grid!important;grid-template-columns:1fr 1fr;position:fixed;inset:auto 0 100px 0;margin:0;z-index:20}
+.send-bar{position:fixed;inset:auto 0 0 0;height:100px;z-index:21;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px 12px calc(10px + var(--safe-b));background:var(--paper);border-top:1px solid var(--line)}
+.send-bar span{grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center}
+.send-bar button{min-height:44px;color:#fff;border:0;background:#137b58}.send-bar button[data-d=sell]{background:#b44a46}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1512;--bg-deep:#09110e;--paper:#14201c;--surface:#14201c;--surface-2:#192722;--surface-3:#1f302a;--ink:#eaf1ec;--ink-2:#cbd8d0;--muted:#9fb0a6;--faint:#75877d;--line:#283a33;--line-strong:#374d44;--lime-soft:#2a3a16;--lime-ink:#d9f18e;--profit:#55d3a2;--profit-soft:#123528;--loss:#ff8f87;--loss-soft:#3b1f1e;--warning:#e9b660;--warning-soft:#352a14;--info:#83c5d2;--info-soft:#14303a}
+@media(prefers-reduced-motion:reduce){.calc-drawer,.calc-drawer *{transition:none!important}}
+
+/* auto-derived dark surfaces */
+:root[data-theme=dark] body{background-image:radial-gradient(circle at 8% -4%, rgba(201, 228, 109, .16), transparent 24rem),
+        linear-gradient(180deg, rgba(28,28,28,0.32), transparent 360px)}
+:root[data-theme=dark] .toolbar{border-inline-start:1px solid rgba(28,28,28,0.04)}
+:root[data-theme=dark] .toolbar-btn:hover{background:rgba(28,28,28,0.06)}
+:root[data-theme=dark] .toolbar-btn.active i{color:#cfe8da}
+:root[data-theme=dark] .calculator-btn{border:1px solid rgba(28,28,28,0.11);background:linear-gradient(145deg, rgba(28,28,28,0.09), rgba(28,28,28,0.04))}
+:root[data-theme=dark] .calculator-btn:hover{background-color:rgba(28,28,28,0.07)}
+:root[data-theme=dark] .topbar-date{background:rgba(38,33,20,0.72)}
+:root[data-theme=dark] .topbar-date i{color:#cfe8da}
+:root[data-theme=dark] .icon-button:hover{color:#cfe8da}
+:root[data-theme=dark] .btn-icon--view:hover{border-color:rgba(31,51,55,1.00)}
+:root[data-theme=dark] .btn-icon--edit:hover{border-color:rgba(60,51,32,1.00)}
+:root[data-theme=dark] .btn-icon--close:hover{border-color:rgba(32,59,45,1.00)}
+:root[data-theme=dark] .btn-icon--delete:hover{border-color:rgba(55,32,30,1.00)}
+:root[data-theme=dark] .chip-long{border-color:rgba(30,53,42,1.00)}
+:root[data-theme=dark] .chip-short{border-color:rgba(51,30,28,1.00)}
+:root[data-theme=dark] .chip-open{border-color:rgba(56,47,30,1.00)}
+:root[data-theme=dark] input:focus,:root[data-theme=dark] select:focus,:root[data-theme=dark] textarea:focus{background-color:rgba(28,28,28,1.00)}
+:root[data-theme=dark] .modal-topline h3 i{color:#cfe8da}
+:root[data-theme=dark] .modal-dialog{border:1px solid rgba(28,28,28,0.80)}
+:root[data-theme=dark] .modal-hint i{color:#cfe8da}
+:root[data-theme=dark] .notification-success{border-color:rgba(31,56,43,1.00);color:rgba(162,224,203,1.00)}
+:root[data-theme=dark] .notification-warning{border-color:rgba(58,49,31,1.00);color:rgba(221,193,154,1.00)}
+:root[data-theme=dark] .notification-error{border-color:rgba(55,32,30,1.00);color:rgba(217,146,144,1.00)}
+:root[data-theme=dark] .notification-info{border-color:rgba(30,52,56,1.00);color:rgba(160,210,221,1.00)}
+:root[data-theme=dark] .section-title > i{color:#cfe8da}
+@media (max-width: 900px){:root[data-theme=dark] .mobile-topbar{background:rgba(38,33,20,0.92)}
+:root[data-theme=dark] .mobile-brand .logo-m{color:#cfe8da}
+:root[data-theme=dark] .mobile-calc-link{color:#cfe8da}
+:root[data-theme=dark] .toolbar{background:rgba(38,33,20,0.97)}
+:root[data-theme=dark] .toolbar-btn.active{color:#cfe8da}
+:root[data-theme=dark] .toolbar-btn.active i{color:#cfe8da}
+}
+:root[data-theme=dark] .balance-container{border:1px solid rgba(28,28,28,0.07)}
+:root[data-theme=dark] .balance-container::before,:root[data-theme=dark] .balance-container::after{border:1px solid rgba(28,28,28,0.06)}
+:root[data-theme=dark] .balance-details{border:1px solid rgba(28,28,28,0.10);background:rgba(28,28,28,0.06)}
+:root[data-theme=dark] .balance-detail + .balance-detail{border-inline-start:1px solid rgba(28,28,28,0.10)}
+:root[data-theme=dark] .balance-btn{border:1px solid rgba(28,28,28,0.13);background:rgba(28,28,28,0.06)}
+:root[data-theme=dark] .balance-btn:hover{border-color:rgba(28,28,28,0.24);background:rgba(28,28,28,0.11)}
+:root[data-theme=dark] .card-number{border:1px solid rgba(54,61,33,1.00)}
+:root[data-theme=dark] .auto-chip{border:1px solid rgba(53,60,32,1.00)}
+:root[data-theme=dark] .quick-risk-btn:hover{border-color:rgba(57,64,35,1.00)}
+:root[data-theme=dark] .screenshot-upload-input i{color:#cfe8da}
+:root[data-theme=dark] .strategy-btn.danger:hover{border-color:rgba(56,32,30,1.00)}
+:root[data-theme=dark] .risk-summary-section{border:1px solid rgba(28,28,28,0.08)}
+:root[data-theme=dark] .risk-summary-section::before{border:1px solid rgba(28,28,28,0.06)}
+:root[data-theme=dark] .live-indicator{border:1px solid rgba(28,28,28,0.12);background:rgba(28,28,28,0.04)}
+:root[data-theme=dark] .risk-summary-item{border-bottom:1px solid rgba(28,28,28,0.10)}
+:root[data-theme=dark] .fee-info-box{border:1px solid rgba(28,28,28,0.10);background:rgba(28,28,28,0.05)}
+:root[data-theme=dark] .fee-total{border-top:1px solid rgba(28,28,28,0.11)}
+:root[data-theme=dark] .no-open-trades{background:rgba(38,33,20,0.48)}
+:root[data-theme=dark] .asset-mark{color:#cfe8da}
+:root[data-theme=dark] .asset-mark-lg{border-color:rgba(54,62,33,1.00)}
+:root[data-theme=dark] .open-trade-close{color:#cfe8da;border:1px solid rgba(56,64,34,1.00)}
+:root[data-theme=dark] .open-trade-close:hover{background:rgba(47,54,29,1.00)}
+:root[data-theme=dark] .trades-table tbody tr:hover{background:rgba(42,36,23,0.68)}
+:root[data-theme=dark] .month-btn:hover:not(:disabled){color:#cfe8da}
+:root[data-theme=dark] .dashboard-stat-icon{color:#cfe8da}
+:root[data-theme=dark] .monthly-chart-title i,:root[data-theme=dark] .growth-chart-title i{color:#cfe8da}
+:root[data-theme=dark] .table-block-head h3 i{color:#cfe8da}
+:root[data-theme=dark] .stat-icon{color:#cfe8da}
+:root[data-theme=dark] .detailed-stats-title i{color:#cfe8da}
+:root[data-theme=dark] .backup-notice{color:rgba(221,194,154,1.00);border:1px solid rgba(57,48,31,1.00)}
+:root[data-theme=dark] .backup-notice span{color:rgba(207,183,151,1.00)}
+:root[data-theme=dark] .backup-includes i{color:#cfe8da}
+:root[data-theme=dark] .backup-file-button{color:#cfe8da;border:1px solid rgba(56,64,34,1.00)}
+:root[data-theme=dark] .backup-file-button:hover{background:rgba(48,54,29,1.00)}
+:root[data-theme=dark] .sync-conflict{border:1px solid rgba(59,50,32,1.00)}
+:root[data-theme=dark] .preset-btn:hover{border-color:rgba(55,62,34,1.00)}
+:root[data-theme=dark] .current-balance-value{color:#cfe8da}
+:root[data-theme=dark] .account-item.active-account{border-color:rgba(55,62,34,1.00)}
+:root[data-theme=dark] .account-action-btn.delete:hover{border-color:rgba(56,32,30,1.00)}
+:root[data-theme=dark] .add-account-section h4 i{color:#cfe8da}
+:root[data-theme=dark] .details-modal-content{border:1px solid rgba(28,28,28,0.82)}
+:root[data-theme=dark] .detail-section-title i{color:#cfe8da}
+:root[data-theme=dark] .close-modal-content{border:1px solid rgba(28,28,28,0.82)}
+:root[data-theme=dark] .screenshot-upload > i{color:#cfe8da}
+:root[data-theme=dark] .image-modal-close{border:1px solid rgba(28,28,28,0.18);background:rgba(28,28,28,0.09)}
+:root[data-theme=dark] .image-modal-close:hover{background:rgba(28,28,28,0.18)}
+:root[data-theme=dark] .backup-progress{border:1px solid rgba(28,28,28,0.82)}
+:root[data-theme=dark] .cancel-import-container .btn-warning{border-color:rgba(56,33,30,1.00)}
+@media (max-width: 1120px){:root[data-theme=dark] .risk-summary-item{border:1px solid rgba(28,28,28,0.10)}
+:root[data-theme=dark] .risk-summary-item:last-child{border-bottom:1px solid rgba(28,28,28,0.10)}
+}
+:root[data-theme=dark] .calc-page{background-image:radial-gradient(circle at 10% -8%, rgba(201, 228, 109, .18), transparent 26rem),
+        linear-gradient(180deg, rgba(28,28,28,0.36), transparent 360px)}
+:root[data-theme=dark] .calc-topbar{background:rgba(38,33,20,0.91)}
+:root[data-theme=dark] .calc-brand .logo-m{color:#cfe8da}
+:root[data-theme=dark] .calc-privacy i{color:#cfe8da}
+:root[data-theme=dark] .calc-intro h1 em{color:#cfe8da}
+:root[data-theme=dark] .calc-features span{background:rgba(38,33,20,0.72)}
+:root[data-theme=dark] .calc-features i{color:#cfe8da}
+:root[data-theme=dark] .calc-step{border:1px solid rgba(54,61,33,1.00)}
+:root[data-theme=dark] .calc-inputs .is-invalid{background:rgba(38,23,21,1.00) !important}
+:root[data-theme=dark] .field-help i{color:#cfe8da}
+:root[data-theme=dark] .quick-risk-btn:hover{border-color:rgba(56,64,34,1.00)}
+:root[data-theme=dark] .quick-risk-btn.is-active{color:#cfe8da}
+:root[data-theme=dark] .calc-autosave i{color:#cfe8da}
+:root[data-theme=dark] .calc-results{border-color:rgba(28,28,28,0.08)}
+:root[data-theme=dark] .calc-results::before{border:1px solid rgba(28,28,28,0.06)}
+:root[data-theme=dark] .calc-results::after{border:1px solid rgba(28,28,28,0.04)}
+:root[data-theme=dark] .calc-validation{border:1px solid rgba(63,36,34,0.26)}
+:root[data-theme=dark] .result-mini{border:1px solid rgba(28,28,28,0.10);background:rgba(28,28,28,0.04)}
+:root[data-theme=dark] .scenario{border:1px solid rgba(28,28,28,0.10)}
+:root[data-theme=dark] .scenario--loss{border-color:rgba(64,37,35,0.18)}
+:root[data-theme=dark] .calc-breakdown{border-top:1px solid rgba(28,28,28,0.11)}
+:root[data-theme=dark] .calc-mini-badge{border:1px solid rgba(28,28,28,0.10);background:rgba(28,28,28,0.05)}
+:root[data-theme=dark] .calc-fee-row--total{border-top:1px solid rgba(28,28,28,0.10)}
+:root[data-theme=dark] .calc-rr-card{border:1px solid rgba(28,28,28,0.10);background:rgba(28,28,28,0.04)}
+:root[data-theme=dark] .calc-note i{color:#cfe8da}
+@media (max-width: 900px){:root[data-theme=dark] .calc-mobile-summary{background:rgba(38,33,20,0.96)}
+:root[data-theme=dark] .calc-mobile-summary strong{color:#cfe8da}
+}
+.chips{direction:ltr}
+html.embed .calc-fields--three,html.embed .calc-fields--two{grid-template-columns:1fr 1fr!important}
+html.embed .calc-fields--three>:first-child{grid-column:1/-1!important}
