@@ -381,3 +381,17 @@ html body .btn-primary{position:relative;overflow:hidden;animation:jm-glow 2.6s 
 :root[data-theme=dark] body .type-btn[data-type=buy].active{background:#4f9a75;color:#fff;box-shadow:none}
 :root[data-theme=dark] body .type-btn[data-type=sell].active{background:#b9606a;color:#fff;box-shadow:none}
 :root[data-theme=dark] body .balance-value{text-shadow:none}
+
+/* v17.1: dark theme - violet glass */
+:root[data-theme=dark]{--bg:#17162b;--bg-deep:#121122;--paper:#222138;--surface:#222138;--surface-2:#2a2942;--surface-3:#34334e;--line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.15);--ink:#f2f1fa;--ink-2:#d5d3e6;--muted:#a3a1bb;--faint:#7b7996;--lime:#b7a2ff;--lime-bright:#cdbdff;--lime-ink:#d3c6ff;--lime-soft:#332b59;--profit:#3fd17a;--profit-soft:#173526;--loss:#ff5c78}
+:root[data-theme=dark] body{background:radial-gradient(700px 600px at -8% 62%,rgba(196,70,190,.30),transparent 70%),radial-gradient(900px 500px at 48% -12%,rgba(150,100,230,.30),transparent 70%),radial-gradient(600px 600px at 108% 75%,rgba(100,130,230,.20),transparent 70%),#17162b!important;background-attachment:fixed!important}
+:root[data-theme=dark] body .toolbar,:root[data-theme=dark] body .mobile-topbar{background:rgba(27,26,49,.82)!important;border-inline:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root[data-theme=dark] body .form-card,:root[data-theme=dark] body .history-summary-card:not(.history-summary-card--pnl),:root[data-theme=dark] body .growth-chart-container,:root[data-theme=dark] body .monthly-chart-container,:root[data-theme=dark] body .trades-table-container,:root[data-theme=dark] body .balance-container,:root[data-theme=dark] body .risk-summary-section,:root[data-theme=dark] body .history-summary-card--pnl,:root[data-theme=dark] body .calc-results{background:rgba(255,255,255,.045)!important;border:1px solid var(--line)!important;border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+:root[data-theme=dark] body .balance-container{background:linear-gradient(115deg,rgba(150,95,230,.34),rgba(255,255,255,.05) 55%,rgba(225,110,190,.22))!important}
+:root[data-theme=dark] body #tradeForm input:not([type=file]),:root[data-theme=dark] body #tradeForm select,:root[data-theme=dark] body #tradeForm textarea,:root[data-theme=dark] body .jdate-btn{background:rgba(8,7,20,.55);border-color:var(--line);border-radius:999px}
+:root[data-theme=dark] body #tradeForm textarea{border-radius:18px}
+:root[data-theme=dark] body .btn-primary,:root[data-theme=dark] body .toolbar-btn.active{background:#fff!important;color:#17162b!important;border-radius:999px}
+:root[data-theme=dark] body .btn-primary i,:root[data-theme=dark] body .toolbar-btn.active i{color:#17162b!important}
+:root[data-theme=dark] body .type-btn,:root[data-theme=dark] body .quick-risk-btn,:root[data-theme=dark] body .btn-secondary,:root[data-theme=dark] body .strategy-btn{border-radius:999px}
+:root[data-theme=dark] body .type-btn[data-type=buy].active{background:#1fae5b}
+:root[data-theme=dark] body .type-btn[data-type=sell].active{background:#e93a5c}

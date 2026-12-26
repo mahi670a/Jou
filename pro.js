@@ -75,13 +75,13 @@
   const styleCharts = () => {
     if (!window.Chart) return;
     const neon = () => document.documentElement.dataset.theme === 'dark';
-    const rgb = () => neon() ? '134,191,176' : '0,158,110';
+    const rgb = () => neon() ? '63,209,122' : '0,158,110';
     Chart.register({
       id: 'jmModern',
       beforeUpdate(chart) {
         if (chart.config.type !== 'line') return;
         chart.data.datasets.forEach(d => {
-          const up = rgb(), down = neon() ? '224,146,154' : '224,49,75';
+          const up = rgb(), down = neon() ? '255,92,120' : '224,49,75';
           const falls = i => i > 0 && Number(d.data[i]?.y ?? d.data[i]) < Number(d.data[i - 1]?.y ?? d.data[i - 1]);
           const color = `rgb(${up})`;
           const dot = c => `rgb(${falls(c.dataIndex) ? down : up})`;
@@ -94,7 +94,7 @@
             borderColor: color, borderWidth: 3, fill: true, cubicInterpolationMode: 'monotone',
             pointRadius: c => c.dataIndex === c.dataset.data.length - 1 ? 5 : 0,
             pointHoverRadius: 7, pointHitRadius: 16, pointBackgroundColor: dot, pointHoverBackgroundColor: dot,
-            pointBorderColor: neon() ? '#1d2129' : '#fff', pointBorderWidth: 2,
+            pointBorderColor: neon() ? '#222138' : '#fff', pointBorderWidth: 2,
             backgroundColor: c => {
               const area = c.chart.chartArea;
               if (!area) return `rgba(${rgb()},.12)`;
@@ -113,7 +113,7 @@
         o.scales.y.border.display = false;
         o.scales.y.border.dash = [4, 5];
         o.plugins.legend.display = false;
-        Object.assign(o.plugins.tooltip, { backgroundColor: '#232833', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
+        Object.assign(o.plugins.tooltip, { backgroundColor: '#100f1f', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
       }
     });
   };
