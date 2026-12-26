@@ -289,3 +289,6 @@ html body #tradeForm input#date{-webkit-appearance:none;appearance:none;display:
 .saved strong,.saved small{display:block}
 .saved button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;background:var(--surface-3);color:var(--ink)}
 @media(min-width:901px){html body:has(#trade-form-section.active-section) #notes{height:40px;min-height:40px}}
+/* the saved card sits at the bottom so it never covers the app's own message */
+.saved{top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(max-width:900px){.saved{bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
