@@ -233,3 +233,19 @@ html body #tradeForm .form-group{min-width:0}
 html body #tradeForm input#date{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;height:40px;min-height:40px;padding-block:0;line-height:38px}
 #tradeForm input#date::-webkit-date-and-time-value{text-align:center;min-height:0;line-height:38px;margin:0}
 @media(max-width:900px){html body #tradeForm input#date{height:46px;min-height:46px;line-height:44px}#tradeForm input#date::-webkit-date-and-time-value{line-height:44px}}
+
+/* v16.10: account name */
+.account-rename{width:100%;max-width:220px;font:inherit;font-weight:700;color:inherit;background:transparent;border:1px dashed var(--line-strong);border-radius:8px;padding:4px 8px}
+@media(min-width:901px){
+ html body:has(#trade-form-section.active-section) .balance-container{padding-block:12px}
+ html body:has(#trade-form-section.active-section) #currentAccountName{display:block;font-size:15px;font-weight:800;color:#fff}
+ html body:has(#trade-form-section.active-section) .balance-subline{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+ html body:has(#trade-form-section.active-section) .balance-main .balance-info{display:flex;align-items:center;gap:16px}
+}
+/* dark mode: charcoal with neon green */
+:root[data-theme=dark]{--bg:#0c0f0d;--bg-deep:#080a09;--paper:#151a17;--surface:#151a17;--surface-2:#1b211d;--surface-3:#232b25;--line:#2a332c;--line-strong:#3b483e;--ink:#f1f5f2;--ink-2:#d3dcd5;--muted:#98a69b;--faint:#6f7d72;--lime:#b6ff3b;--lime-bright:#c8ff66;--lime-ink:#d6ff8a;--lime-soft:#26340f;--profit:#5cf29a;--profit-soft:#11301f}
+:root[data-theme=dark] body{background:var(--bg)!important}
+:root[data-theme=dark] body .toolbar,:root[data-theme=dark] body .mobile-topbar{background:#111512!important}
+:root[data-theme=dark] body .balance-container,:root[data-theme=dark] body .risk-summary-section,:root[data-theme=dark] body .history-summary-card--pnl,:root[data-theme=dark] body .calc-results{background:#171e18!important;border:1px solid #3a4d2a!important}
+:root[data-theme=dark] body .btn-primary,:root[data-theme=dark] body .toolbar-btn.active{background:#b6ff3b!important;color:#10160a!important}
+:root[data-theme=dark] body .btn-primary i,:root[data-theme=dark] body .toolbar-btn.active i{color:#10160a!important}

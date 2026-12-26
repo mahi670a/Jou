@@ -1694,7 +1694,7 @@ function updateAccountsList() {
         const isActive = a.id === activeAccountId;
         return `<div class="account-item ${isActive ? 'active-account' : ''}">
             <div class="account-info">
-                <div class="account-name">${escapeHTML(a.name)}</div>
+                <input type="text" class="account-rename" value="${escapeHTML(a.name).replace(/"/g, '&quot;')}" maxlength="30" onchange="renameAccount(${a.id}, this.value)" onkeydown="if (event.key === 'Enter') this.blur()" aria-label="نام حساب" title="برای تغییر نام، بنویسید">
                 <div class="account-balance">${formatCurrency(a.balance)}</div>
                 ${isActive ? '<div class="active-badge">فعال</div>' : ''}
             </div>
@@ -1707,6 +1707,22 @@ function updateAccountsList() {
             </div>
         </div>`;
     }).join('') + fundsPanelHTML();
+}
+
+async function renameAccount(id, value) {
+    const acc = accounts.find(a => a.id === id);
+    const name = value.trim();
+    if (!acc) return;
+    if (!name || accounts.some(a => a.id !== id && a.name.toLowerCase() === name.toLowerCase())) {
+        showNotification(name ? 'این نام قبلاً وجود دارد.' : 'نام حساب را وارد کنید.', 'error');
+        updateAccountsList();
+        return;
+    }
+    const old = acc.name;
+    acc.name = name;
+    if (!await saveAccountsToDB()) { acc.name = old; showNotification('خطا در ذخیره نام حساب.', 'error'); updateAccountsList(); return; }
+    updateBalanceDisplay();
+    showNotification('نام حساب تغییر کرد.', 'success');
 }
 
 async function addNewAccount() {
