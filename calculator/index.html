@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css?v=16.0">
     <link rel="stylesheet" href="../style.css?v=16.0">
     <link rel="stylesheet" href="calc.css?v=16.0">
-<link rel="stylesheet" href="../pro.css?v=16.6">
+<link rel="stylesheet" href="../pro.css?v=16.7">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jm_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
 <body class="calc-page">
@@ -145,15 +145,15 @@
                 <p class="calc-validation" id="calcValidation" role="status" hidden></p>
 
                 <div class="result-hero">
-                    <span class="result-label">ارزش پوزیشن</span>
-                    <div class="result-hero-value" id="position-value">$0.00</div>
-                    <span class="result-hero-note">ارزش کل موقعیت، پیش از اعمال اهرم</span>
+                    <span class="result-label">مارجین لازم</span>
+                    <div class="result-hero-value" id="margin-value">$0.00</div>
+                    <span class="result-hero-note">مبلغی که با این اهرم درگیر می‌شود</span>
                 </div>
 
                 <div class="result-minis">
                     <div class="result-mini">
-                        <span>مارجین لازم</span>
-                        <strong id="margin-value">$0.00</strong>
+                        <span>ارزش پوزیشن</span>
+                        <strong id="position-value">$0.00</strong>
                     </div>
                     <div class="result-mini">
                         <span>تعداد (Quantity)</span>
@@ -209,12 +209,12 @@
         </div>
 
         <div class="calc-mobile-summary" aria-label="خلاصه نتیجه محاسبه">
-            <div><span>ارزش پوزیشن</span><strong id="mobile-position-value">$0.00</strong></div>
+            <div><span>مارجین لازم</span><strong id="mobile-margin-value">$0.00</strong></div>
             <div><span>سود خالص در حد سود</span><strong id="mobile-profit-value" class="mobile-profit">$0.00</strong></div>
         </div>
 
         <footer class="calc-footer">
-            <span>JournalMe <span dir="ltr">v16.0</span></span>
+            <span>JournalMe <span dir="ltr">v16.7</span></span>
             <span>همان منطق محاسباتی ژورنال؛ بدون تغییر در فرمول‌ها.</span>
         </footer>
     </main>
@@ -303,7 +303,7 @@
                 setText('quantity-value', '0');
                 setText('rr-gross', '1:0.00');
                 setText('rr-net', '1:0.00');
-                setText('mobile-position-value', '$0.00');
+                setText('mobile-position-unused', '$0.00');
                 setText('mobile-profit-value', '$0.00');
                 $('profit-value').classList.remove('val-loss');
                 $('rr-net').classList.remove('val-loss', 'val-gold');
@@ -336,7 +336,7 @@
             setText('gross-loss', money(grossLoss));
             setText('loss-value', money(totalLoss));
             setText('profit-value', money(netProfit));
-            setText('mobile-position-value', money(position));
+            setText('mobile-position-unused', money(position));
             setText('mobile-profit-value', money(netProfit));
             $('profit-value').classList.toggle('val-loss', netProfit < 0);
             $('mobile-profit-value').classList.toggle('neg', netProfit < 0);
@@ -418,6 +418,7 @@
             window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js?v=16.0', { updateViaCache: 'none' }).catch(() => {}));
         }
     </script>
-<script src="../pro.js?v=16.6"></script>
+<script>(()=>{const a=document.getElementById('margin-value'),b=document.getElementById('mobile-margin-value'),f=()=>b.textContent=a.textContent;new MutationObserver(f).observe(a,{childList:true,characterData:true,subtree:true});f()})()</script>
+<script src="../pro.js?v=16.7"></script>
 </body>
 </html>
