@@ -3,10 +3,10 @@
 body, .stat-value, .stats-value, td, input { font-variant-numeric: tabular-nums; }
 .section, .dashboard-section { border-radius: var(--radius); }
 input, select, textarea { border-radius: 10px !important; transition: border-color .15s, box-shadow .15s; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(45,251,145,.18) !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(122,162,255,.18) !important; }
 button:active { transform: scale(.98); }
-#tradeForm input[type="text"], #tradeForm input[type="datetime-local"], #tradeForm select, #tradeForm textarea { background-color: #0a1210; border: 1px solid #21332b; }
-.trades-table tbody tr:hover { background: rgba(45,251,145,.06); }
+#tradeForm input[type="text"], #tradeForm input[type="datetime-local"], #tradeForm select, #tradeForm textarea { background-color: #0d1627; border: 1px solid #2b3a58; }
+.trades-table tbody tr:hover { background: rgba(122,162,255,.06); }
 
 /* performance cards: icon beside label and value */
 .stats-container { display: grid !important; grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 10px !important; }
@@ -64,3 +64,23 @@ button:active { transform: scale(.98); }
 #tradeForm .form-group:has(.fee-info) { min-width: 0; height: auto; overflow: visible; }
 #tradeForm .fee-info i { margin-inline-end: 4px; }
 #tradeForm .quick-risk-buttons { width: 100%; min-width: 0; display: flex; gap: 6px; } #tradeForm .quick-risk-btn { flex: 1 1 0; min-width: 0 !important; margin: 0; padding-left: 2px !important; padding-right: 2px !important; }
+
+/* Long / Short buttons */
+#tradeForm .field-label { display: block; color: var(--muted); font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+.type-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.type-btn { min-height: 44px; border-radius: 10px; border: 1px solid #2b3a58; background: #0d1627; font: inherit; font-weight: 800; cursor: pointer; }
+.type-btn.long { color: #34d399; }
+.type-btn.short { color: #f87171; }
+.type-btn.long[aria-pressed="true"] { background: #059669; border-color: #34d399; color: #fff; }
+.type-btn.short[aria-pressed="true"] { background: #dc2626; border-color: #f87171; color: #fff; }
+
+/* top menu: even buttons, calculator slightly closer to them */
+@media (min-width: 901px) { .toolbar .toolbar-menu { gap: 6px; } }
+@media (min-width: 1200px) {
+    .toolbar .toolbar-menu .toolbar-btn { width: 150px; }
+    .toolbar-calculator { margin-inline-end: clamp(0px, calc((100vw - 1100px) * .25), 110px); }
+}
+@media (min-width: 900px) and (max-height: 1100px) and (hover: hover) and (pointer: fine) {
+    #tradeForm .field-label { margin: 0 0 3px; font-size: .85rem; }
+    #tradeForm .type-btn { min-height: 0; height: 36px; }
+}
