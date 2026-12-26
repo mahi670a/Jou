@@ -1,12 +1,12 @@
 // JournalMe service worker — full offline shell (app, fonts, icons and libraries)
 // Whenever any local asset changes, bump VERSION here and the ?v= query strings in the HTML files.
-const VERSION = 'journalme-v16.10';
+const VERSION = 'journalme-v16.11';
 
 const FONT_WEIGHTS = ['Thin', 'ExtraLight', 'Light', 'Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black'];
 const VAZIRMATN = FONT_WEIGHTS.map(w => `fonts/webfonts/Vazirmatn-${w}.woff2`);
 
 const CORE = [
-  'pro.css?v=16.10', 'pro.js?v=16.7',
+  'pro.css?v=16.11', 'pro.js?v=16.11',
   // pages
   './', 'index.html',
   'calculator/', 'calculator/index.html',

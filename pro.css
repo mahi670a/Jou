@@ -249,3 +249,20 @@ html body #tradeForm input#date{-webkit-appearance:none;appearance:none;display:
 :root[data-theme=dark] body .balance-container,:root[data-theme=dark] body .risk-summary-section,:root[data-theme=dark] body .history-summary-card--pnl,:root[data-theme=dark] body .calc-results{background:#171e18!important;border:1px solid #3a4d2a!important}
 :root[data-theme=dark] body .btn-primary,:root[data-theme=dark] body .toolbar-btn.active{background:#b6ff3b!important;color:#10160a!important}
 :root[data-theme=dark] body .btn-primary i,:root[data-theme=dark] body .toolbar-btn.active i{color:#10160a!important}
+
+/* v16.11 */
+@media(min-width:901px){
+ html:root,html body{--sidebar-w:188px}
+ html body .toolbar{padding-inline:10px}
+ html body:has(#trade-form-section.active-section){
+  .balance-container{min-height:104px;padding-block:18px}
+  .balance-value{font-size:34px}
+  #currentAccountName{font-size:19px}
+  .balance-detail strong{font-size:18px}
+  .topbar{padding-block:2px}
+  .trade-form,.balance-container{margin-bottom:8px}
+  .trade-form{gap:8px}
+  .form-card{padding-block:8px}
+ }
+}
+.growth-chart-container,.monthly-chart-container{border-radius:22px;padding:18px}

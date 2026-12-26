@@ -71,4 +71,54 @@
       el.classList.remove('jm-pop'); void el.offsetWidth; el.classList.add('jm-pop');
     }).observe(el, { childList: true, characterData: true, subtree: true });
   });
+  // One modern look for every line chart.
+  const styleCharts = () => {
+    if (!window.Chart) return;
+    const neon = () => document.documentElement.dataset.theme === 'dark';
+    const rgb = () => neon() ? '182,255,59' : '0,158,110';
+    Chart.register({
+      id: 'jmModern',
+      beforeUpdate(chart) {
+        if (chart.config.type !== 'line') return;
+        chart.data.datasets.forEach(d => {
+          const color = `rgb(${rgb()})`;
+          Object.assign(d, {
+            borderColor: color, borderWidth: 3, fill: true, cubicInterpolationMode: 'monotone',
+            pointRadius: c => c.dataIndex === c.dataset.data.length - 1 ? 5 : 0,
+            pointHoverRadius: 7, pointHitRadius: 16, pointBackgroundColor: color,
+            pointBorderColor: neon() ? '#151a17' : '#fff', pointBorderWidth: 2,
+            backgroundColor: c => {
+              const area = c.chart.chartArea;
+              if (!area) return `rgba(${rgb()},.12)`;
+              const g = c.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+              g.addColorStop(0, `rgba(${rgb()},.38)`);
+              g.addColorStop(1, `rgba(${rgb()},0)`);
+              return g;
+            }
+          });
+        });
+        const o = chart.options;
+        o.interaction = { mode: 'index', intersect: false };
+        o.scales.x.grid.display = false;
+        o.scales.y.grid.color = neon() ? 'rgba(255,255,255,.07)' : 'rgba(10,60,45,.08)';
+        o.scales.x.border.display = false;
+        o.scales.y.border.display = false;
+        o.scales.y.border.dash = [4, 5];
+        o.plugins.legend.display = false;
+        Object.assign(o.plugins.tooltip, { backgroundColor: '#111512', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
+      },
+      beforeDatasetDraw(chart) {
+        if (chart.config.type !== 'line') return;
+        chart.ctx.save();
+        chart.ctx.shadowColor = `rgba(${rgb()},.45)`;
+        chart.ctx.shadowBlur = 12;
+        chart.ctx.shadowOffsetY = 4;
+      },
+      afterDatasetDraw(chart) {
+        if (chart.config.type === 'line') chart.ctx.restore();
+      }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', styleCharts);
+  else styleCharts();
 })();
