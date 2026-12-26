@@ -323,3 +323,24 @@ html body #tradeForm #notes{overflow-x:hidden;overflow-y:auto;resize:none;white-
  html body .main-wrapper,html body .calc-main,html body .calc-topbar{zoom:var(--z)}
  html body .calc-main{max-width:1400px;margin-inline:auto}
 }
+
+/* v16.17: livelier interface */
+body::after{content:"";position:fixed;inset:-20%;z-index:9000;pointer-events:none;background:radial-gradient(circle at 20% 25%,rgba(0,220,150,.08),transparent 32%),radial-gradient(circle at 80% 70%,rgba(70,110,255,.07),transparent 34%);animation:jm-drift 16s ease-in-out infinite alternate}
+:root[data-theme=dark] body::after{background:radial-gradient(circle at 20% 25%,rgba(182,255,59,.07),transparent 32%),radial-gradient(circle at 80% 70%,rgba(0,220,150,.05),transparent 34%)}
+@keyframes jm-drift{to{transform:translate(9%,6%) scale(1.08)}}
+@keyframes jm-rise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes jm-flow{50%{background-position:100% 50%}}
+@keyframes jm-sweep{0%,70%{left:-60%}100%{left:130%}}
+@keyframes jm-glow{50%{box-shadow:0 8px 26px rgba(140,230,60,.5)}}
+.active-section [class*="card"]:not([class*="card-"]),.active-section .form-card,.active-section .trade-row{animation:jm-rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+.active-section [class*="card"]:nth-child(2){animation-delay:.07s}.active-section [class*="card"]:nth-child(3){animation-delay:.14s}.active-section [class*="card"]:nth-child(n+4){animation-delay:.21s}
+html body .balance-container,html body .risk-summary-section{background-size:220% 220%!important;animation:jm-flow 9s ease-in-out infinite}
+html body .btn-primary{position:relative;overflow:hidden;animation:jm-glow 2.6s ease-in-out infinite}
+.btn-primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:jm-sweep 3.5s ease-in-out infinite;pointer-events:none}
+.form-card{transition:box-shadow .25s,border-color .25s}
+.form-card:focus-within{border-color:var(--lime);box-shadow:0 0 0 3px rgba(150,230,60,.22),0 12px 30px rgba(0,0,0,.12)}
+.toolbar-btn i{transition:transform .25s cubic-bezier(.2,1.8,.4,1)}
+@media(hover:hover){.toolbar-btn:hover i{transform:scale(1.3) rotate(-8deg)}}
+.jm-ripple{position:fixed;z-index:9998;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid var(--lime);pointer-events:none;animation:jm-ring .5s ease-out forwards}
+@keyframes jm-ring{to{transform:scale(5);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.jm-ripple{display:none}}

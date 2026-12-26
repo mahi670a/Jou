@@ -242,3 +242,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 100);
   }, true);
 });
+
+/* v16.17: a ring where a button is tapped */
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('button, a.toolbar-btn')) return;
+  const ring = document.createElement('span');
+  ring.className = 'jm-ripple';
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  ring.style.left = `${e.clientX / z}px`;
+  ring.style.top = `${e.clientY / z}px`;
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 550);
+});
