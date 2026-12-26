@@ -499,15 +499,15 @@ function growthChartDataset(label, history, tint) {
     return {
         label,
         data: history,
-        borderColor: tint || '#1e6b53',
-        backgroundColor: tint ? 'rgba(179,119,62,.10)' : 'rgba(31,107,83,.10)',
+        borderColor: tint || '#00a878',
+        backgroundColor: tint ? 'rgba(255,149,0,.18)' : 'rgba(0,190,135,.18)',
         fill: true,
         borderWidth: 2.5,
         tension: 0.28,
         pointRadius: 3,
         pointHoverRadius: 6,
-        pointBackgroundColor: tint ? '#f2d09d' : '#c9e46d',
-        pointBorderColor: tint || '#1e6b53',
+        pointBackgroundColor: tint ? '#f2d09d' : '#c6ff3d',
+        pointBorderColor: tint || '#00a878',
         pointBorderWidth: 2
     };
 }
@@ -1070,8 +1070,8 @@ function calculateRisk() {
 
     const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
     setTxt('riskAmount', formatCurrency(r.totalRisk));
-    setTxt('potentialProfit', formatCurrency(r.potentialProfit));
-    setTxt('riskRewardRatio', '1:' + r.riskRewardRatio + ' (خالص 1:' + r.netRiskRewardRatio.toFixed(2) + ')');
+    setTxt('potentialProfit', formatCurrency(r.netProfit));
+    setTxt('riskRewardRatio', '1:' + r.netRiskRewardRatio.toFixed(2));
     setTxt('feeEntryAmount', formatCurrency(r.feeEntry));
     setTxt('feeExitAmount', formatCurrency(r.feeExit));
     setTxt('totalFeeAmount', formatCurrency(r.totalFee));

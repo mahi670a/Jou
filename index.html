@@ -25,7 +25,7 @@
     <script defer src="vendor/jszip.min.js?v=16.0"></script>
     <link rel="stylesheet" href="style.css?v=16.0">
     <link rel="stylesheet" href="ui.css?v=16.0">
-<link rel="stylesheet" href="pro.css?v=16.1">
+<link rel="stylesheet" href="pro.css?v=16.3">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jm_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
 <body>
@@ -483,7 +483,7 @@
                                             <span class="risk-summary-value" id="riskAmount">$0</span>
                                         </div>
                                         <div class="risk-summary-item">
-                                            <span class="risk-summary-label">سود بالقوه</span>
+                                            <span class="risk-summary-label">سود خالص</span>
                                             <span class="risk-summary-value" id="potentialProfit">$0</span>
                                         </div>
                                         <div class="risk-summary-item">
@@ -766,13 +766,13 @@
     </div>
 
     <script defer src="fees.js?v=16.0"></script>
-    <script defer src="script.js?v=16.0"></script>
+    <script defer src="script.js?v=16.2"></script>
     <script defer src="sync.js?v=16.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=16.0', { updateViaCache: 'none' }).catch(() => {}));
         }
     </script>
-<script src="pro.js?v=16.1"></script>
+<script src="pro.js?v=16.3"></script>
 </body>
 </html>
