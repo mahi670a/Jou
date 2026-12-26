@@ -220,3 +220,16 @@ a.toolbar-calc{text-decoration:none}
   .form-actions{margin-top:8px}
  }
 }
+
+/* v16.9: wider inputs, narrow risk column */
+@media(min-width:901px){
+ html body #trade-form-section .trade-form{grid-template-columns:minmax(0,1fr) 210px!important}
+ html body #trade-form-section .form-aside{grid-column:2;min-width:0;width:auto}
+ html body #trade-form-section .form-actions{display:flex;flex-direction:column;gap:8px}
+ html body #trade-form-section .form-actions button{width:100%}
+}
+/* iPad Safari draws datetime-local taller and wider than its column */
+html body #tradeForm .form-group{min-width:0}
+html body #tradeForm input#date{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;height:40px;min-height:40px;padding-block:0;line-height:38px}
+#tradeForm input#date::-webkit-date-and-time-value{text-align:center;min-height:0;line-height:38px;margin:0}
+@media(max-width:900px){html body #tradeForm input#date{height:46px;min-height:46px;line-height:44px}#tradeForm input#date::-webkit-date-and-time-value{line-height:44px}}
