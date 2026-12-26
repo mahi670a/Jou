@@ -188,3 +188,35 @@ a.toolbar-calc{text-decoration:none}
 .toolbar-btn:active,.balance-btn:active,.btn-icon:active,.preset-btn:active{transform:scale(.93)}
 .toolbar-btn.active i{animation:jm-pop .45s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v16.8: one-screen trade form (tablet and desktop) */
+@media(min-width:901px){
+ html body:has(#trade-form-section.active-section){
+  .topbar{min-height:0;height:auto;padding-block:8px;margin-bottom:0}
+  .theme-btn{width:36px;height:36px;min-height:36px}
+  .balance-container{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:8px 14px;margin-bottom:10px}
+  .balance-main,.balance-details,.balance-actions{margin:0;padding-block:0;width:auto;border-top:0}
+  .balance-icon,.balance-title,.balance-sep,#currentAccountName{display:none}
+  .balance-value{font-size:24px;margin:0}
+  .balance-subline{margin:0;font-size:10px}
+  .balance-detail{padding:2px 10px}
+  #trade-form-section .section-heading:not(.section-heading--compact),.form-card-head,.field-help,.risk-footnote{display:none}
+  .trade-form{gap:10px;align-items:start}
+  .form-card{padding:10px 14px;margin:0}
+  .form-grid,.form-stack{gap:8px}
+  .form-group{gap:4px;margin:0}
+  .form-group label,.field-label{margin-bottom:2px}
+  .trade-form input:not([type=hidden]):not([type=file]),.trade-form select,.type-btn,.strategy-btn{height:40px;min-height:40px}
+  .card-setup .form-grid{grid-template-columns:1.2fr 1fr 1fr;align-items:start}
+  .card-setup .form-group--full{grid-column:auto}
+  .screenshot-upload-input{height:40px;min-height:40px;padding:0 8px}
+  .quick-risk-buttons{margin-top:4px}
+  .quick-risk-btn{min-height:30px;padding-block:0}
+  .screenshot-preview-image{max-height:90px}
+  #notes{min-height:56px;height:56px}
+  .risk-summary-section{padding:12px}
+  .risk-summary{gap:6px}
+  .risk-summary-item{padding-block:6px}
+  .form-actions{margin-top:8px}
+ }
+}
