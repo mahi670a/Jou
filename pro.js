@@ -122,3 +122,125 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', styleCharts);
   else styleCharts();
 })();
+
+/* v16.12: risk/reward bar, Shamsi date picker, "saved" feedback */
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('tradeForm');
+  const $ = id => document.getElementById(id);
+  if (!form) return;
+  const num = id => parseStrictNumber($(id).value);
+  const make = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ''; return e; };
+
+  // 1) risk / reward bar
+  const bar = make('div', 'rr', '<b class="rr-risk"></b><b class="rr-reward"></b><span></span>');
+  $('entryPrice').closest('.form-card').appendChild(bar);
+  const drawBar = () => {
+    const e = num('entryPrice'), s = num('stopLoss'), t = num('takeProfit'), short = $('type').value === 'sell';
+    const [risk, reward, text] = [bar.children[0], bar.children[1], bar.children[2]];
+    const filled = e > 0 && s > 0 && t > 0;
+    const ok = filled && (short ? t < e && e < s : s < e && e < t);
+    bar.className = 'rr' + (ok ? ' rr--ok' : filled ? ' rr--bad' : '') + (short ? ' rr--short' : '');
+    if (!ok) {
+      risk.style.flexGrow = reward.style.flexGrow = 1;
+      text.textContent = filled ? 'ترتیب قیمت‌ها با نوع معامله نمی‌خواند' : 'ریسک و ریوارد';
+      return;
+    }
+    const a = Math.abs(e - s), b = Math.abs(t - e);
+    risk.style.flexGrow = a / (a + b);
+    reward.style.flexGrow = b / (a + b);
+    const pct = v => (v / e * 100).toFixed(2) + '%';
+    const loss = `ضرر ${pct(a)}`, gain = `سود ${pct(b)}`;
+    text.textContent = (short ? [loss, gain] : [gain, loss]).join('   •   ');
+  };
+
+  // 2) Shamsi date on top of the original (hidden) input
+  const input = $('date');
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const parts = d => {
+    const o = {};
+    new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(d).forEach(p => { o[p.type] = parseInt(p.value, 10); });
+    return o;
+  };
+  const toGregorian = (y, m, day) => {
+    const d = new Date(y + 621, 2, 18, 12);
+    while (!(parts(d).month === 1 && parts(d).day === 1)) d.setDate(d.getDate() + 1);
+    d.setDate(d.getDate() + (m <= 6 ? (m - 1) * 31 : 186 + (m - 7) * 30) + day - 1);
+    return d;
+  };
+  const fa = n => Number(n).toLocaleString('fa-IR', { useGrouping: false });
+  const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const btn = make('button', 'jdate-btn');
+  btn.type = 'button';
+  const pop = make('div', 'jdate-pop', '<select aria-label="روز"></select><select aria-label="ماه"></select><select aria-label="سال"></select><input type="time" aria-label="ساعت"><button type="button">تأیید</button>');
+  pop.hidden = true;
+  input.classList.add('jdate-source');
+  input.after(btn, pop);
+  const [dSel, mSel, ySel, time, done] = pop.children;
+  const fill = (sel, list) => { sel.replaceChildren(...list.map(([v, l]) => new Option(l, v))); };
+  fill(mSel, months.map((m, i) => [i + 1, m]));
+  const read = () => input.value ? new Date(input.value) : new Date();
+  const show = () => {
+    const d = read(), p = parts(d);
+    btn.textContent = `${fa(p.day)} ${months[p.month - 1]} ${fa(p.year)}  •  ${d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const fillDays = day => {
+    const m = +mSel.value, y = +ySel.value;
+    const max = m <= 6 ? 31 : m < 12 ? 30 : parts(toGregorian(y, 12, 30)).month === 12 ? 30 : 29;
+    fill(dSel, Array.from({ length: max }, (_, i) => [i + 1, fa(i + 1)]));
+    dSel.value = Math.min(day, max);
+  };
+  const open = () => {
+    const d = read(), p = parts(d), now = parts(new Date()).year;
+    const from = Math.min(p.year, now - 5), to = Math.max(p.year, now);
+    fill(ySel, Array.from({ length: to - from + 1 }, (_, i) => [from + i, fa(from + i)]));
+    ySel.value = p.year;
+    mSel.value = p.month;
+    fillDays(p.day);
+    time.value = d.toTimeString().slice(0, 5);
+    pop.hidden = false;
+  };
+  const save = () => {
+    const d = toGregorian(+ySel.value, +mSel.value, +dSel.value);
+    const two = n => String(n).padStart(2, '0');
+    input.value = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${time.value || '00:00'}`;
+  };
+  Object.defineProperty(input, 'value', {
+    get() { return proto.get.call(this); },
+    set(v) { proto.set.call(this, v); show(); setTimeout(drawBar); }
+  });
+  btn.addEventListener('click', () => { pop.hidden ? open() : (pop.hidden = true); });
+  mSel.addEventListener('change', () => { fillDays(+dSel.value); save(); });
+  ySel.addEventListener('change', () => { fillDays(+dSel.value); save(); });
+  dSel.addEventListener('change', save);
+  time.addEventListener('change', save);
+  done.addEventListener('click', () => { save(); pop.hidden = true; });
+  document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) pop.hidden = true; });
+
+  const refresh = () => setTimeout(() => { drawBar(); show(); });
+  ['input', 'click', 'reset'].forEach(ev => form.addEventListener(ev, refresh));
+  refresh();
+
+  // 3) confirmation once a new trade is really stored
+  let watch;
+  form.addEventListener('submit', () => {
+    clearInterval(watch);
+    const known = new Set(trades.map(t => t.id));
+    let tries = 0;
+    watch = setInterval(() => {
+      const t = trades.find(x => !known.has(x.id));
+      if (++tries > 50) clearInterval(watch);
+      if (!t) return;
+      clearInterval(watch);
+      const toast = make('div', 'saved', '<i>✓</i><div><strong>ثبت شد</strong><small></small></div><button type="button">دیدن</button>');
+      toast.setAttribute('role', 'status');
+      toast.querySelector('small').textContent = `${t.symbol} • ${t.type === 'sell' ? 'شورت' : 'لانگ'} • ورود ${t.entryPrice}`;
+      toast.querySelector('button').onclick = () => {
+        document.querySelector('.open-trade-date')?.closest('[class*="open-trade"]:not(span)')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast.remove();
+      };
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }, 100);
+  }, true);
+});
