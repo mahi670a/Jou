@@ -899,23 +899,25 @@ function updateBalanceDisplay() {
     if (tpnl) { tpnl.textContent = formatSigned(pnl); tpnl.style.color = pnl >= 0 ? UI_COLOR.profitOnDark : UI_COLOR.lossOnDark; }
 }
 
-// Profit stays out of the risk base until the user moves it into capital; losses reduce it at once.
+// The risk base changes only when the user moves money; profit and loss never change it by themselves.
 function movedProfit(key) { return (activeAccount && activeAccount[key]) || 0; }
 function freeProfit() { return Math.round((calculateTotalPnL() - movedProfit('profitToCapital') - movedProfit('profitWithdrawn')) * 100) / 100; }
 function tradingStart() { return initialAccountBalance - movedProfit('profitToCapital'); }
-function getEquity() { return (initialAccountBalance || 0) + Math.min(0, freeProfit()); }
+function getEquity() { return initialAccountBalance || 0; }
 
 async function moveFunds(kind) {
     const amount = Math.round(parseStrictNumber(document.getElementById('fundsAmount').value) * 100) / 100;
     if (!(amount > 0)) { showNotification('مبلغ معتبر وارد کنید.', 'error'); return; }
-    if (kind !== 'deposit' && amount > freeProfit()) { showNotification('مبلغ بیشتر از سود آزاد است.', 'error'); return; }
+    if (kind === 'loss' && (amount > -freeProfit() || amount > initialAccountBalance)) { showNotification('مبلغ بیشتر از زیان کسرنشده یا سرمایه است.', 'error'); return; }
+    if ((kind === 'capital' || kind === 'withdraw') && amount > freeProfit()) { showNotification('مبلغ بیشتر از سود آزاد است.', 'error'); return; }
     const acc = accounts.find(a => a.id === activeAccountId);
     if (!acc) return;
-    const text = { capital: 'افزودن سود به سرمایه', withdraw: 'برداشت سود', deposit: 'افزایش سرمایه' }[kind];
+    const text = { capital: 'افزودن سود به سرمایه', withdraw: 'برداشت سود', deposit: 'افزایش سرمایه', loss: 'کسر ضرر از سرمایه' }[kind];
     if (!confirm(`${text}: ${formatCurrency(amount)}؟`)) return;
     const before = { ...acc };
-    const add = key => { acc[key] = Math.round(((acc[key] || 0) + amount) * 100) / 100; };
-    if (kind !== 'withdraw') add('balance');
+    const add = (key, sign = 1) => { acc[key] = Math.round(((acc[key] || 0) + sign * amount) * 100) / 100; };
+    if (kind === 'capital' || kind === 'deposit') add('balance');
+    if (kind === 'loss') { add('balance', -1); add('profitToCapital', -1); }
     if (kind === 'capital') add('profitToCapital');
     if (kind === 'withdraw') add('profitWithdrawn');
     if (!await saveAccountsToDB()) { Object.assign(acc, before); showNotification('خطا در ذخیره.', 'error'); return; }
@@ -938,6 +940,7 @@ function fundsPanelHTML() {
             <button type="button" onclick="moveFunds('capital')" ${free > 0 ? '' : 'disabled'}>افزودن سود به سرمایه</button>
             <button type="button" onclick="moveFunds('withdraw')" ${free > 0 ? '' : 'disabled'}>برداشت سود</button>
             <button type="button" onclick="moveFunds('deposit')">افزایش سرمایه</button>
+            <button type="button" onclick="moveFunds('loss')" ${free < 0 ? '' : 'disabled'}>کسر ضرر از سرمایه</button>
         </div>
     </div>`;
 }
@@ -1959,7 +1962,7 @@ function sanitizeBackupAccounts(list) {
         if (!Number.isFinite(balance) || balance < 0) balance = 0;
         balance = Math.round(balance * 100) / 100;
         const extra = {};
-        for (const k of ['profitToCapital', 'profitWithdrawn']) if (Number(a[k]) > 0 && Number.isFinite(Number(a[k]))) extra[k] = Math.round(Number(a[k]) * 100) / 100;
+        for (const k of ['profitToCapital', 'profitWithdrawn']) if (Number(a[k]) && Number.isFinite(Number(a[k]))) extra[k] = Math.round(Number(a[k]) * 100) / 100;
         out.push({ id, name, balance, vipLevel: normalizeVip(a.vipLevel), ...extra });
     }
     if (out.length === 0) throw importValidationError('فایل پشتیبان معتبر نیست: حساب معتبری در آن یافت نشد.');

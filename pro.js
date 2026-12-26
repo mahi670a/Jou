@@ -35,6 +35,29 @@
   themeButton(document.querySelector('.mobile-calc-link')?.parentElement);
   themeButton(document.querySelector('.calc-topbar-actions'));
   addEventListener('pageshow', () => { try { const t = localStorage.getItem('jm_theme'); if (t) setTheme(t); } catch (e) {} });
+  // The calculator starts from the active account's base capital in the journal (read only).
+  function journalCapital() {
+    const input = document.getElementById('capital');
+    if (!document.body.classList.contains('calc-page') || !input || !window.indexedDB) return;
+    const open = indexedDB.open('CryptoJournal');
+    open.onupgradeneeded = () => open.transaction.abort(); // no journal yet: create nothing
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        const tx = db.transaction(['accounts', 'settings']);
+        const accounts = tx.objectStore('accounts').getAll(), active = tx.objectStore('settings').get('activeAccountId');
+        tx.oncomplete = () => {
+          const id = parseInt(active.result?.value) || 1;
+          const acc = accounts.result.find(a => a.id === id) || accounts.result[0];
+          if (acc && acc.balance > 0) { input.value = acc.balance; input.dispatchEvent(new Event('input')); }
+          db.close();
+        };
+      } catch (e) { db.close(); }
+    };
+  }
+  addEventListener('load', journalCapital);
+  addEventListener('pageshow', e => { if (e.persisted) journalCapital(); });
+  document.querySelector('.calc-reset')?.addEventListener('click', () => setTimeout(journalCapital));
   if (window.Chart) Chart.register({ id: 'jmTheme', afterInit: () => queueMicrotask(paintCharts) });
   setTheme(root.dataset.theme || 'light');
 })();
