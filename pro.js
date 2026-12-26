@@ -75,7 +75,7 @@
   const styleCharts = () => {
     if (!window.Chart) return;
     const neon = () => document.documentElement.dataset.theme === 'dark';
-    const rgb = () => neon() ? '182,255,59' : '0,158,110';
+    const rgb = () => neon() ? '94,234,212' : '0,158,110';
     Chart.register({
       id: 'jmModern',
       beforeUpdate(chart) {
@@ -94,7 +94,7 @@
             borderColor: color, borderWidth: 3, fill: true, cubicInterpolationMode: 'monotone',
             pointRadius: c => c.dataIndex === c.dataset.data.length - 1 ? 5 : 0,
             pointHoverRadius: 7, pointHitRadius: 16, pointBackgroundColor: dot, pointHoverBackgroundColor: dot,
-            pointBorderColor: neon() ? '#151a17' : '#fff', pointBorderWidth: 2,
+            pointBorderColor: neon() ? '#141b2e' : '#fff', pointBorderWidth: 2,
             backgroundColor: c => {
               const area = c.chart.chartArea;
               if (!area) return `rgba(${rgb()},.12)`;
@@ -113,7 +113,7 @@
         o.scales.y.border.display = false;
         o.scales.y.border.dash = [4, 5];
         o.plugins.legend.display = false;
-        Object.assign(o.plugins.tooltip, { backgroundColor: '#111512', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
+        Object.assign(o.plugins.tooltip, { backgroundColor: '#0e1528', titleColor: '#98a69b', bodyColor: '#fff', padding: 12, cornerRadius: 12, displayColors: false });
       }
     });
   };
