@@ -438,10 +438,10 @@ function updateDetailedStats() {
     const el = id => document.getElementById(id);
     if (el('initialBalance')) el('initialBalance').textContent = formatCurrency(initialAccountBalance);
     const totalPnL = calculateTotalPnL();
-    if (el('currentBalanceStats')) el('currentBalanceStats').textContent = formatCurrency(initialAccountBalance + totalPnL);
+    if (el('currentBalanceStats')) el('currentBalanceStats').textContent = formatCurrency(initialAccountBalance + freeProfit());
     const tpnl = el('totalPnLStats');
     if (tpnl) { tpnl.textContent = formatSigned(totalPnL); tpnl.style.color = totalPnL >= 0 ? UI_COLOR.profit : UI_COLOR.loss; }
-    const profitPct = initialAccountBalance > 0 ? (totalPnL / initialAccountBalance) * 100 : 0;
+    const profitPct = tradingStart() > 0 ? (totalPnL / tradingStart()) * 100 : 0;
     const pp = el('profitPercentage');
     if (pp) { pp.textContent = (profitPct >= 0 ? '+' : '') + profitPct.toFixed(2) + '%'; pp.className = profitPct >= 0 ? 'stats-value percentage-box' : 'stats-value percentage-box negative'; }
     const np = el('netProfit');
@@ -517,11 +517,11 @@ function updateGrowthChart() {
     if (!canvas || typeof Chart === 'undefined') return;
     const ctx = canvas.getContext('2d');
     const closed = [...trades].filter(t => t.status === 'closed').sort((a, b) => new Date(a.closedDate || a.date) - new Date(b.closedDate || b.date));
-    let bal = initialAccountBalance;
+    let bal = tradingStart();
     const history = [bal];
     const labels = [0];
     closed.forEach((t, i) => { bal += calculateTradePnL(t); history.push(bal); labels.push(i + 1); });
-    if (closed.length === 0) { history.push(initialAccountBalance); labels.push(1); }
+    if (closed.length === 0) { history.push(tradingStart()); labels.push(1); }
     if (accountGrowthChart) accountGrowthChart.destroy();
     accountGrowthChart = new Chart(ctx, {
         type: 'line',
@@ -542,7 +542,7 @@ function updateMonthlyGrowthChart() {
         })
         .sort((a, b) => new Date(getTradeRecognitionDate(a)) - new Date(getTradeRecognitionDate(b)));
 
-    const monthStartBalance = initialAccountBalance + trades
+    const monthStartBalance = tradingStart() + trades
         .filter(t => t.accountId === activeAccountId && t.status === 'closed')
         .filter(t => {
             const pd = getPersianDateParts(getTradeRecognitionDate(t));
@@ -887,19 +887,60 @@ function removeCloseScreenshot() {
 function setBalancePreset(amount) { document.getElementById('newBalanceInput').value = amount; }
 
 function updateBalanceDisplay() {
-    const eq = getEquity();
+    const eq = (initialAccountBalance || 0) + freeProfit();
     const el = id => document.getElementById(id);
     if (el('currentBalance')) el('currentBalance').textContent = '$' + formatNumber(Math.round(eq * 100) / 100);
     if (el('currentBalanceDisplay')) el('currentBalanceDisplay').textContent = '$' + formatNumber(accountBalance);
     if (el('currentAccountName')) el('currentAccountName').textContent = activeAccount ? activeAccount.name : 'حساب اصلی';
-    if (el('baseBalanceDisplay')) el('baseBalanceDisplay').innerHTML = 'سرمایه پایه: <bdi dir="ltr">' + formatCurrency(accountBalance) + '</bdi>';
+    if (el('baseBalanceDisplay')) el('baseBalanceDisplay').innerHTML = 'سرمایه پایه: <bdi dir="ltr">' + formatCurrency(accountBalance) + '</bdi> | سود آزاد: <bdi dir="ltr">' + formatSigned(freeProfit()) + '</bdi>';
     if (el('activeAccountIndicator')) el('activeAccountIndicator').textContent = `${accounts.findIndex(a => a.id === activeAccountId) + 1}/${accounts.length}`;
     const pnl = calculateTotalPnL();
     const tpnl = el('totalPnL');
     if (tpnl) { tpnl.textContent = formatSigned(pnl); tpnl.style.color = pnl >= 0 ? UI_COLOR.profitOnDark : UI_COLOR.lossOnDark; }
 }
 
-function getEquity() { return (initialAccountBalance || 0) + calculateTotalPnL(); }
+// Profit stays out of the risk base until the user moves it into capital; losses reduce it at once.
+function movedProfit(key) { return (activeAccount && activeAccount[key]) || 0; }
+function freeProfit() { return Math.round((calculateTotalPnL() - movedProfit('profitToCapital') - movedProfit('profitWithdrawn')) * 100) / 100; }
+function tradingStart() { return initialAccountBalance - movedProfit('profitToCapital'); }
+function getEquity() { return (initialAccountBalance || 0) + Math.min(0, freeProfit()); }
+
+async function moveFunds(kind) {
+    const amount = Math.round(parseStrictNumber(document.getElementById('fundsAmount').value) * 100) / 100;
+    if (!(amount > 0)) { showNotification('مبلغ معتبر وارد کنید.', 'error'); return; }
+    if (kind !== 'deposit' && amount > freeProfit()) { showNotification('مبلغ بیشتر از سود آزاد است.', 'error'); return; }
+    const acc = accounts.find(a => a.id === activeAccountId);
+    if (!acc) return;
+    const text = { capital: 'افزودن سود به سرمایه', withdraw: 'برداشت سود', deposit: 'افزایش سرمایه' }[kind];
+    if (!confirm(`${text}: ${formatCurrency(amount)}؟`)) return;
+    const before = { ...acc };
+    const add = key => { acc[key] = Math.round(((acc[key] || 0) + amount) * 100) / 100; };
+    if (kind !== 'withdraw') add('balance');
+    if (kind === 'capital') add('profitToCapital');
+    if (kind === 'withdraw') add('profitWithdrawn');
+    if (!await saveAccountsToDB()) { Object.assign(acc, before); showNotification('خطا در ذخیره.', 'error'); return; }
+    activeAccount = acc;
+    accountBalance = initialAccountBalance = acc.balance;
+    updateBalanceDisplay(); updateTotalRisk(); updateStats(); updateDetailedStats();
+    updateGrowthChart(); updateMonthlyGrowthChart(); calculateRisk(); updateAccountsList();
+    showNotification(text + ' ثبت شد.', 'success');
+}
+
+function fundsPanelHTML() {
+    const free = freeProfit();
+    return `<div class="funds-panel">
+        <h4>سرمایه و سود حساب فعال</h4>
+        <div class="funds-row"><span>سرمایه پایه</span><bdi dir="ltr">${formatCurrency(initialAccountBalance)}</bdi></div>
+        <div class="funds-row"><span>${free < 0 ? 'زیان جبران‌نشده' : 'سود آزاد'}</span><bdi dir="ltr">${formatSigned(free)}</bdi></div>
+        <div class="funds-row"><span>برداشت‌شده تا حالا</span><bdi dir="ltr">${formatCurrency(movedProfit('profitWithdrawn'))}</bdi></div>
+        <input type="text" id="fundsAmount" class="modal-input" inputmode="decimal" autocomplete="off" placeholder="مبلغ (دلار)">
+        <div class="funds-actions">
+            <button type="button" onclick="moveFunds('capital')" ${free > 0 ? '' : 'disabled'}>افزودن سود به سرمایه</button>
+            <button type="button" onclick="moveFunds('withdraw')" ${free > 0 ? '' : 'disabled'}>برداشت سود</button>
+            <button type="button" onclick="moveFunds('deposit')">افزایش سرمایه</button>
+        </div>
+    </div>`;
+}
 
 function formatCurrency(num) {
     return '$' + parseFloat(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1639,7 +1680,7 @@ function updateAccountsList() {
                 <button type="button" class="account-action-btn delete" onclick="deleteAccount(${a.id})" ${a.id === 1 ? 'disabled' : ''} title="حذف حساب" aria-label="حذف حساب ${escapeHTML(a.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
             </div>
         </div>`;
-    }).join('');
+    }).join('') + fundsPanelHTML();
 }
 
 async function addNewAccount() {
@@ -1917,7 +1958,9 @@ function sanitizeBackupAccounts(list) {
         let balance = Number(a.balance);
         if (!Number.isFinite(balance) || balance < 0) balance = 0;
         balance = Math.round(balance * 100) / 100;
-        out.push({ id, name, balance, vipLevel: normalizeVip(a.vipLevel) });
+        const extra = {};
+        for (const k of ['profitToCapital', 'profitWithdrawn']) if (Number(a[k]) > 0 && Number.isFinite(Number(a[k]))) extra[k] = Math.round(Number(a[k]) * 100) / 100;
+        out.push({ id, name, balance, vipLevel: normalizeVip(a.vipLevel), ...extra });
     }
     if (out.length === 0) throw importValidationError('فایل پشتیبان معتبر نیست: حساب معتبری در آن یافت نشد.');
     return out;
@@ -2329,7 +2372,7 @@ function renderAdvancedStats() {
     const avgWin = wins.length ? gp / wins.length : 0;
     const avgLoss = losses.length ? gl / losses.length : 0;
     const payoff = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : '-';
-    let eq = initialAccountBalance, peak = eq, mdd = 0, mddP = 0;
+    let eq = tradingStart(), peak = eq, mdd = 0, mddP = 0;
     rows.forEach(x => { eq += x.pnl; if (eq > peak) peak = eq; const d = peak - eq; if (d > mdd) { mdd = d; mddP = peak > 0 ? d / peak * 100 : 0; } });
     let maxW = 0, maxL = 0, cw = 0, cl = 0;
     rows.forEach(x => {

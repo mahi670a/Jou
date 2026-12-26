@@ -142,3 +142,9 @@ html body.calc-page .calc-results{background:linear-gradient(160deg,#06735c,#0b5
 html body.calc-page .calc-topbar{border-bottom:3px solid #00a878}
 html body.calc-page .quick-risk-btn.is-active{background:#c6ff3d!important;border-color:#c6ff3d!important;color:#17300a!important}
 :root[data-theme=dark] body.calc-page .calc-topbar{background:#0d1f1c!important}
+.funds-panel{margin-top:12px;padding:14px;border:2px solid var(--forest-600);border-radius:14px;background:var(--surface-2);display:grid;gap:8px}
+.funds-row{display:flex;justify-content:space-between;font-weight:600}
+.funds-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.funds-actions button{min-height:44px;border:0;border-radius:10px;background:#00855a;color:#fff;font:600 13px var(--font-sans);cursor:pointer}
+.funds-actions button:disabled{opacity:.4;cursor:default}
+.accounts-list-container{max-height:none!important}
