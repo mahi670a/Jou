@@ -459,8 +459,8 @@ function updateGrowthChart() {
     if (accountGrowthChart) accountGrowthChart.destroy();
     accountGrowthChart = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets: [{ label: 'رشد حساب ($)', data: history, borderColor: '#1fd97a', backgroundColor: 'rgba(45,251,145,0.1)', borderWidth: 4, pointBackgroundColor: '#2dfb91', pointBorderColor: '#0e1714', pointRadius: 5, pointHoverRadius: 8, tension: 0.1, fill: true }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0e1714', titleColor: '#f1f5f9', bodyColor: '#94a3b8', borderColor: '#1fd97a', borderWidth: 2 } }, scales: { x: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'تعداد معاملات', color: '#cbd5e1' } }, y: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8', callback: v => '$' + v }, title: { display: true, text: 'رشد سرمایه ($)', color: '#cbd5e1' } } } }
+        data: { labels, datasets: [{ label: 'رشد حساب ($)', data: history, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 4, pointBackgroundColor: '#60a5fa', pointBorderColor: '#1e293b', pointRadius: 5, pointHoverRadius: 8, tension: 0.1, fill: true }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e293b', titleColor: '#f1f5f9', bodyColor: '#94a3b8', borderColor: '#3b82f6', borderWidth: 2 } }, scales: { x: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'تعداد معاملات', color: '#cbd5e1' } }, y: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8', callback: v => '$' + v }, title: { display: true, text: 'رشد سرمایه ($)', color: '#cbd5e1' } } } }
     });
 }
 
@@ -493,8 +493,8 @@ function updateMonthlyGrowthChart() {
     if (monthlyGrowthChart) monthlyGrowthChart.destroy();
     monthlyGrowthChart = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets: [{ label: 'رشد ماهانه ($)', data: history, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 4, pointBackgroundColor: '#fbbf24', pointBorderColor: '#0e1714', pointRadius: 5, pointHoverRadius: 8, tension: 0.1, fill: true }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0e1714', titleColor: '#f1f5f9', bodyColor: '#94a3b8', borderColor: '#f59e0b', borderWidth: 2 } }, scales: { x: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'تعداد معاملات', color: '#cbd5e1' } }, y: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8', callback: v => '$' + v }, title: { display: true, text: 'رشد سرمایه ($)', color: '#cbd5e1' } } } }
+        data: { labels, datasets: [{ label: 'رشد ماهانه ($)', data: history, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 4, pointBackgroundColor: '#fbbf24', pointBorderColor: '#1e293b', pointRadius: 5, pointHoverRadius: 8, tension: 0.1, fill: true }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e293b', titleColor: '#f1f5f9', bodyColor: '#94a3b8', borderColor: '#f59e0b', borderWidth: 2 } }, scales: { x: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'تعداد معاملات', color: '#cbd5e1' } }, y: { grid: { color: 'rgba(71,85,105,0.2)' }, ticks: { color: '#94a3b8', callback: v => '$' + v }, title: { display: true, text: 'رشد سرمایه ($)', color: '#cbd5e1' } } } }
     });
 }
 
@@ -862,13 +862,19 @@ async function updateBalance() {
     showNotification('سرمایه پایه به‌روزرسانی شد.', 'success');
 }
 
+function setTradeType(type) {
+    document.getElementById('type').value = type;
+    document.querySelectorAll('.type-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+    calculateRisk();
+}
+
 function resetForm() {
     editingTradeId = null;
     editBaseBalance = null;
     entryScreenshotRemoved = false;
     exitScreenshotRemoved = false;
     document.getElementById('tradeForm').reset();
-    document.getElementById('type').value = '';
+    setTradeType('');
     const fd = document.getElementById('feeDetails'); if (fd) fd.style.display = 'none';
     removeEntryScreenshot();
     const now = new Date();
@@ -1160,7 +1166,7 @@ document.getElementById('tradeForm').addEventListener('submit', async function(e
     const now = new Date();
     const off = now.getTimezoneOffset() * 60000;
     document.getElementById('date').value = new Date(now - off).toISOString().slice(0, 16);
-    document.getElementById('type').value = '';
+    setTradeType('');
     document.getElementById('feeDetails').style.display = 'none';
     syncAutoFee();
     removeEntryScreenshot();
@@ -1185,8 +1191,7 @@ function loadTrades() {
     }
     if (noMsg) noMsg.style.display = 'none';
 
-    let sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
-    if (window.sortHistory) sorted = window.sortHistory(sorted);
+    const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
     let html = '';
     sorted.forEach(t => {
         const pnl = calculateTradePnL(t);
@@ -1199,7 +1204,7 @@ function loadTrades() {
         const typeChip = `<span class="chip ${t.type === 'buy' ? 'chip-long' : 'chip-short'}">${typeText}</span>`;
         const feeTxt = t.totalFeePercent > 0 ? `${t.totalFeePercent}%` : '-';
         const dateText = formatPersianDate(t.date, true);
-        const cam = t.entryScreenshot ? '<i class="fas fa-camera" style="color:#1fd97a;margin-right:5px;" title="اسکرین‌شات"></i>' : '';
+        const cam = t.entryScreenshot ? '<i class="fas fa-camera" style="color:#3b82f6;margin-right:5px;" title="اسکرین‌شات"></i>' : '';
 
         html += `<tr class="${rowCls}">
             <td data-label="ارز"><div class="crypto-badge"><i class="fas fa-coins"></i>${escapeHTML(t.symbol)} ${cam}</div></td>
@@ -1213,7 +1218,7 @@ function loadTrades() {
             <td data-label="وضعیت"><span class="${statusCls}">${statusText}</span></td>
             <td data-label="سود/ضرر"><span class="${pnlCls}">${pnlTxt}</span></td>
             <td class="actions">
-                <button type="button" class="btn-icon" onclick="showTradeDetails(${t.id})" style="background-color:rgba(14,165,233,0.1);color:#1fd97a;border:1px solid rgba(14,165,233,0.3);" title="جزئیات" aria-label="جزئیات معامله ${escapeHTML(t.symbol)}"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                <button type="button" class="btn-icon" onclick="showTradeDetails(${t.id})" style="background-color:rgba(14,165,233,0.1);color:#0ea5e9;border:1px solid rgba(14,165,233,0.3);" title="جزئیات" aria-label="جزئیات معامله ${escapeHTML(t.symbol)}"><i class="fas fa-eye" aria-hidden="true"></i></button>
                 <button type="button" class="btn-icon" onclick="editTrade(${t.id})" style="background-color:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);" title="ویرایش" aria-label="ویرایش معامله ${escapeHTML(t.symbol)}"><i class="fas fa-edit" aria-hidden="true"></i></button>
                 ${t.status === 'closed' ? `<button type="button" class="btn-icon" onclick="openCloseModal(${t.id})" style="background-color:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.3);" title="ویرایش خروج" aria-label="ویرایش خروج معامله ${escapeHTML(t.symbol)}"><i class="fas fa-flag-checkered" aria-hidden="true"></i></button>` : ''}
                 <button type="button" class="btn-icon" onclick="deleteTrade(${t.id})" style="background-color:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.3);" title="حذف" aria-label="حذف معامله ${escapeHTML(t.symbol)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
@@ -1440,7 +1445,7 @@ async function editTrade(id) {
     if (!t) return;
     document.getElementById('symbol').value = t.symbol;
     document.getElementById('date').value = t.date;
-    document.getElementById('type').value = t.type;
+    setTradeType(t.type);
     document.getElementById('entryPrice').value = t.entryPriceStr || t.entryPrice;
     document.getElementById('stopLoss').value = t.stopLossStr || t.stopLoss;
     document.getElementById('takeProfit').value = t.takeProfitStr || t.takeProfit;
@@ -2031,7 +2036,7 @@ function showNotification(msg, type = 'info') {
     if (type === 'success') { n.style.backgroundColor = '#10b981'; n.style.color = 'white'; }
     else if (type === 'warning') { n.style.backgroundColor = '#f59e0b'; n.style.color = '#78350f'; }
     else if (type === 'error') { n.style.backgroundColor = '#ef4444'; n.style.color = 'white'; }
-    else { n.style.backgroundColor = '#1fd97a'; n.style.color = 'white'; }
+    else { n.style.backgroundColor = '#3b82f6'; n.style.color = 'white'; }
     document.body.appendChild(n);
     setTimeout(() => {
         n.style.opacity = '0'; n.style.transition = 'opacity 0.5s';
@@ -2064,8 +2069,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', calculateRisk);
     });
-    const typeEl = document.getElementById('type');
-    if (typeEl) typeEl.addEventListener('change', calculateRisk);
 
     const dm = document.getElementById('detailsModal');
     if (dm) dm.addEventListener('click', e => { if (e.target === dm) closeDetailsModal(); });
