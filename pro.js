@@ -50,6 +50,8 @@
           const id = parseInt(active.result?.value) || 1;
           const acc = accounts.result.find(a => a.id === id) || accounts.result[0];
           if (acc && acc.balance > 0) { input.value = acc.balance; input.dispatchEvent(new Event('input')); }
+          const vip = document.getElementById('vipLevel');
+          if (acc?.vipLevel) { vip.value = acc.vipLevel; vip.dispatchEvent(new Event('change')); }
           db.close();
         };
       } catch (e) { db.close(); }

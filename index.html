@@ -25,7 +25,7 @@
     <script defer src="vendor/jszip.min.js?v=16.0"></script>
     <link rel="stylesheet" href="style.css?v=16.0">
     <link rel="stylesheet" href="ui.css?v=16.0">
-<link rel="stylesheet" href="pro.css?v=16.3">
+<link rel="stylesheet" href="pro.css?v=16.6">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jm_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
 <body>
@@ -616,9 +616,9 @@
 
                         <div class="monthly-chart-container">
                             <div class="chart-heading">
-                                <div><h3 class="monthly-chart-title"><i class="fas fa-chart-line" aria-hidden="true"></i> رشد حساب در ماه جاری</h3><p class="chart-caption">مانده حساب پس از هر معامله بسته‌شده</p></div>
+                                <div><h3 class="monthly-chart-title"><i class="fas fa-chart-line" aria-hidden="true"></i> رشد از معاملات در ماه جاری</h3><p class="chart-caption">مانده حساب پس از هر معامله بسته‌شده</p></div>
                             </div>
-                            <canvas id="monthlyGrowthChart" aria-label="نمودار رشد حساب در ماه جاری"></canvas>
+                            <canvas id="monthlyGrowthChart" aria-label="نمودار رشد از معاملات در ماه جاری"></canvas>
                         </div>
 
                         <div class="monthly-trades-container" id="monthlyTradesContainer">
@@ -679,9 +679,9 @@
 
                         <div class="growth-chart-container">
                             <div class="chart-heading">
-                                <div><h3 class="growth-chart-title"><i class="fas fa-chart-line" aria-hidden="true"></i> رشد حساب کلی</h3><p class="chart-caption">روند موجودی محقق‌شده در طول معاملات بسته‌شده</p></div>
+                                <div><h3 class="growth-chart-title"><i class="fas fa-chart-line" aria-hidden="true"></i> رشد کلی از معاملات</h3><p class="chart-caption">روند موجودی محقق‌شده در طول معاملات بسته‌شده</p></div>
                             </div>
-                            <canvas id="accountGrowthChart" aria-label="نمودار رشد حساب کلی"></canvas>
+                            <canvas id="accountGrowthChart" aria-label="نمودار رشد کلی از معاملات"></canvas>
                         </div>
 
                         <div id="advancedStats" class="adv-stats"></div>
@@ -766,13 +766,13 @@
     </div>
 
     <script defer src="fees.js?v=16.0"></script>
-    <script defer src="script.js?v=16.5"></script>
+    <script defer src="script.js?v=16.6"></script>
     <script defer src="sync.js?v=16.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=16.0', { updateViaCache: 'none' }).catch(() => {}));
         }
     </script>
-<script src="pro.js?v=16.5"></script>
+<script src="pro.js?v=16.6"></script>
 </body>
 </html>

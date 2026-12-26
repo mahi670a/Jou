@@ -148,3 +148,11 @@ html body.calc-page .quick-risk-btn.is-active{background:#c6ff3d!important;borde
 .funds-actions button{min-height:44px;border:0;border-radius:10px;background:#00855a;color:#fff;font:600 13px var(--font-sans);cursor:pointer}
 .funds-actions button:disabled{opacity:.4;cursor:default}
 .accounts-list-container{max-height:none!important}
+.ledger{list-style:none;max-height:220px;overflow:auto}
+.ledger li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ledger small{display:block;color:var(--muted)}
+.ledger-undo{min-height:42px;border-radius:10px;border:1px solid var(--loss);background:transparent;color:var(--loss);font:600 13px var(--font-sans);cursor:pointer}
+/* explanatory texts removed from view (data warnings stay) */
+.modal-lead,.modal-hint,.section-desc,.eyebrow,.results-eyebrow,.section-heading p,.form-card-head p,.field-help,.backup-description,.sidebar-footer,.topbar-copy,.calc-copy small,.monthly-chart-container p,.growth-chart-container p,.calc-card-head p,.calc-intro,.calc-autosave,.result-hero-note,.calc-note,.calc-footer,.calc-privacy{display:none!important}
+body.calc-page .calc-main{padding-top:20px}
+:root[data-theme=dark] body .mobile-topbar{background:#0d1f1c!important}

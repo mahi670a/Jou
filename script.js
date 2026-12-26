@@ -902,8 +902,28 @@ function updateBalanceDisplay() {
 // The risk base changes only when the user moves money; profit and loss never change it by themselves.
 function movedProfit(key) { return (activeAccount && activeAccount[key]) || 0; }
 function freeProfit() { return Math.round((calculateTotalPnL() - movedProfit('profitToCapital') - movedProfit('profitWithdrawn')) * 100) / 100; }
-function tradingStart() { return initialAccountBalance - movedProfit('profitToCapital'); }
+function tradingStart() { return initialAccountBalance - movedProfit('profitToCapital') - movedProfit('deposited'); }
 function getEquity() { return initialAccountBalance || 0; }
+
+const FUND_TEXT = { capital: 'افزودن سود به سرمایه', withdraw: 'برداشت سود', deposit: 'افزایش سرمایه', loss: 'کسر ضرر از سرمایه' };
+const FUND_EFFECT = { capital: { balance: 1, profitToCapital: 1 }, withdraw: { profitWithdrawn: 1 }, deposit: { balance: 1, deposited: 1 }, loss: { balance: -1, profitToCapital: -1 } };
+
+// sign = 1 records a transaction, sign = -1 reverses the last one.
+async function applyFunds(acc, entry, sign) {
+    const before = { ...acc };
+    for (const [key, dir] of Object.entries(FUND_EFFECT[entry.kind])) acc[key] = Math.round(((acc[key] || 0) + sign * dir * entry.amount) * 100) / 100;
+    acc.ledger = sign > 0 ? [...(acc.ledger || []), entry] : acc.ledger.slice(0, -1);
+    if (acc.balance < 0 || !await saveAccountsToDB()) {
+        for (const k of Object.keys(acc)) delete acc[k];
+        Object.assign(acc, before);
+        showNotification('ذخیره نشد.', 'error'); return false;
+    }
+    activeAccount = acc;
+    accountBalance = initialAccountBalance = acc.balance;
+    updateBalanceDisplay(); updateTotalRisk(); updateStats(); updateDetailedStats();
+    updateGrowthChart(); updateMonthlyGrowthChart(); calculateRisk(); updateAccountsList();
+    return true;
+}
 
 async function moveFunds(kind) {
     const amount = Math.round(parseStrictNumber(document.getElementById('fundsAmount').value) * 100) / 100;
@@ -911,21 +931,22 @@ async function moveFunds(kind) {
     if (kind === 'loss' && (amount > -freeProfit() || amount > initialAccountBalance)) { showNotification('مبلغ بیشتر از زیان کسرنشده یا سرمایه است.', 'error'); return; }
     if ((kind === 'capital' || kind === 'withdraw') && amount > freeProfit()) { showNotification('مبلغ بیشتر از سود آزاد است.', 'error'); return; }
     const acc = accounts.find(a => a.id === activeAccountId);
-    if (!acc) return;
-    const text = { capital: 'افزودن سود به سرمایه', withdraw: 'برداشت سود', deposit: 'افزایش سرمایه', loss: 'کسر ضرر از سرمایه' }[kind];
-    if (!confirm(`${text}: ${formatCurrency(amount)}؟`)) return;
-    const before = { ...acc };
-    const add = (key, sign = 1) => { acc[key] = Math.round(((acc[key] || 0) + sign * amount) * 100) / 100; };
-    if (kind === 'capital' || kind === 'deposit') add('balance');
-    if (kind === 'loss') { add('balance', -1); add('profitToCapital', -1); }
-    if (kind === 'capital') add('profitToCapital');
-    if (kind === 'withdraw') add('profitWithdrawn');
-    if (!await saveAccountsToDB()) { Object.assign(acc, before); showNotification('خطا در ذخیره.', 'error'); return; }
-    activeAccount = acc;
-    accountBalance = initialAccountBalance = acc.balance;
-    updateBalanceDisplay(); updateTotalRisk(); updateStats(); updateDetailedStats();
-    updateGrowthChart(); updateMonthlyGrowthChart(); calculateRisk(); updateAccountsList();
-    showNotification(text + ' ثبت شد.', 'success');
+    if (!acc || !confirm(`${FUND_TEXT[kind]}: ${formatCurrency(amount)}؟`)) return;
+    if (await applyFunds(acc, { kind, amount, date: new Date().toISOString() }, 1)) showNotification(FUND_TEXT[kind] + ' ثبت شد.', 'success');
+}
+
+async function undoFunds() {
+    const acc = accounts.find(a => a.id === activeAccountId);
+    const last = acc?.ledger?.at(-1);
+    if (!last || !confirm(`برگشت «${FUND_TEXT[last.kind]}» به مبلغ ${formatCurrency(last.amount)}؟`)) return;
+    if (await applyFunds(acc, last, -1)) showNotification('برگشت داده شد.', 'success');
+}
+
+function ledgerHTML() {
+    const list = activeAccount?.ledger || [];
+    if (!list.length) return '';
+    return '<h4>تاریخچه</h4><ul class="ledger">' + list.map(e => `<li><span>${FUND_TEXT[e.kind]}<small>${formatPersianDate(e.date, true)}</small></span><bdi dir="ltr">${formatCurrency(e.amount)}</bdi></li>`).reverse().join('') +
+        '</ul><button type="button" class="ledger-undo" onclick="undoFunds()">برگشت آخرین مورد</button>';
 }
 
 function fundsPanelHTML() {
@@ -942,6 +963,7 @@ function fundsPanelHTML() {
             <button type="button" onclick="moveFunds('deposit')">افزایش سرمایه</button>
             <button type="button" onclick="moveFunds('loss')" ${free < 0 ? '' : 'disabled'}>کسر ضرر از سرمایه</button>
         </div>
+        ${ledgerHTML()}
     </div>`;
 }
 
@@ -1962,7 +1984,10 @@ function sanitizeBackupAccounts(list) {
         if (!Number.isFinite(balance) || balance < 0) balance = 0;
         balance = Math.round(balance * 100) / 100;
         const extra = {};
-        for (const k of ['profitToCapital', 'profitWithdrawn']) if (Number(a[k]) && Number.isFinite(Number(a[k]))) extra[k] = Math.round(Number(a[k]) * 100) / 100;
+        for (const k of ['profitToCapital', 'profitWithdrawn', 'deposited']) if (Number(a[k]) && Number.isFinite(Number(a[k]))) extra[k] = Math.round(Number(a[k]) * 100) / 100;
+        if (Array.isArray(a.ledger)) extra.ledger = a.ledger
+            .filter(e => e && ['capital', 'withdraw', 'deposit', 'loss'].includes(e.kind) && Number(e.amount) > 0 && Number.isFinite(Number(e.amount)) && !Number.isNaN(Date.parse(e.date)))
+            .map(e => ({ kind: e.kind, amount: Number(e.amount), date: new Date(e.date).toISOString() }));
         out.push({ id, name, balance, vipLevel: normalizeVip(a.vipLevel), ...extra });
     }
     if (out.length === 0) throw importValidationError('فایل پشتیبان معتبر نیست: حساب معتبری در آن یافت نشد.');
